@@ -12,6 +12,7 @@ sys.path.insert(0, str(application_folder))
 
 from core.subject import Subject
 from core.topic import Topic
+from core.priority import rank_topics
 
 subjects = []
 
@@ -704,15 +705,56 @@ def show_delete_topic_form():
             show_delete_topic_form()
             messagebox.showinfo("Success", f"You have successfully deleted {selected_topic.name}")
 
-# delete button
+    # delete button
     tk.Button(content_frame, text="Delete Topic", command=delete_topic, width=20).grid(row=3, column=0, columnspan=2, pady=20)
 
+def show_priority_topics():
+    clear_content()
+
+    priority_topics_label = tk.Label(content_frame, 
+                    text="Priority Topics",
+                    font=("Arial", 20, "bold"),
+                    bg="#F1F5F9")
+    priority_topics_label.grid(row=0, column=0, padx=30, pady=30)
+
+    if len(subjects) == 0:
+        messagebox.showerror("Error", "No subjects available")
+        return
+    
+    priority_topics = rank_topics(subjects)
+
+    if len(priority_topics) == 0:
+        messagebox.showinfo("Information", "No priority topics available")
+        return 
+
+    #headings for subject, topic, priority
+    subject_name_heading = tk.Label(content_frame, text="Subject", font=("Arial", 14, "bold"), bg="#F1F5F9")
+    subject_name_heading.grid(row=1, column=0, padx=30, pady=30)
+
+    topic_name_heading = tk.Label(content_frame, text="Topic", font=("Arial", 14, "bold"), bg="#F1F5F9")
+    topic_name_heading.grid(row=1, column=1, padx=30, pady=30)
+
+    priority_heading = tk.Label(content_frame, text="Priority", font=("Arial", 14, "bold"), bg="#F1F5F9")
+    priority_heading.grid(row=1, column=2, padx=30, pady=30)
+
+    row_number = 2
+    for subject, topic, priority in priority_topics:
+        subject_name_label = tk.Label(content_frame, text=subject.name,font=("Arial", 14),bg="#F1F5F9")
+        subject_name_label.grid(row=row_number, column=0, padx=30, pady=5)
+        
+        topic_name_label = tk.Label(content_frame, text=topic.name,font=("Arial", 14),bg="#F1F5F9")
+        topic_name_label.grid(row=row_number, column=1, padx=30, pady=5)
+
+        priority_label = tk.Label(content_frame, text=priority,font=("Arial", 14),bg="#F1F5F9")
+        priority_label.grid(row=row_number, column=2, padx=30, pady=5)
+        
+        row_number += 1
 
 #Buttons
 tk.Button(sidebar_frame, text="Dashboard", command= show_dashboard, width=20).grid(row=0, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Subjects & Topics", command = show_subjects_topics, width=20).grid(row=1, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Revision Timetable", width=20).grid(row=2, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Priority Topics", width=20).grid(row=3, column=0, padx=10, pady=10)
+tk.Button(sidebar_frame, text="Priority Topics", command=show_priority_topics, width=20).grid(row=3, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Save / Load", width=20).grid(row=4, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Exit", command = root.destroy, width=20).grid(row=5, column=0, padx=10, pady=10)
 
