@@ -13,6 +13,7 @@ sys.path.insert(0, str(application_folder))
 from core.subject import Subject
 from core.topic import Topic
 from core.priority import rank_topics
+from core.revision_scheduler import generate_schedule
 
 subjects = []
 
@@ -749,11 +750,77 @@ def show_priority_topics():
         priority_label.grid(row=row_number, column=2, padx=30, pady=5)
         
         row_number += 1
+# Creating the Revision Timetable
+def show_revision_timetable():
+    clear_content()
+    revision_timetable_heading = tk.Label(content_frame, text="Revision Timetable", font=("Arial", 20, "bold"), bg="#F1F5F9")
+    revision_timetable_heading.grid(row=0, column=0, padx=30, pady=30)
 
-#Buttons
+    revision_days_heading = tk.Label(content_frame, text="Number of revision days: ", font=("Arial", 14), bg="#F1F5F9")
+    revision_days_heading.grid(row=1, column=0, padx=30, pady=30)
+
+    revision_days_entry = tk.Entry(content_frame)
+    revision_days_entry.grid(row=1, column=1, padx=30, pady=30)
+
+    results_frame = tk.Frame(content_frame, bg="#F1F5F9")
+    results_frame.grid(row=3, column=0, columnspan=4)
+
+    def generate_timetable():
+            #validation
+            try:
+                revision_days_number = int(revision_days_entry.get())
+            except ValueError:
+                messagebox.showerror("Error", "Please enter a valid number")
+                return
+            if revision_days_number <= 0:
+                messagebox.showerror("Error", "Invalid please enter a positive number of revision days.")
+                return
+            #clearing previous timetable results
+            for widget in results_frame.winfo_children():
+                widget.destroy()
+            sessions = generate_schedule(subjects, revision_days_number)
+
+            # empty validation
+            if len(sessions) == 0:
+                messagebox.showinfo("Information", "There are no eligible topics to revise")
+                return
+            #displaying the timetable
+            date_heading = tk.Label(results_frame, text="Date", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            date_heading.grid(row=0, column=0, padx=30, pady=30)
+
+            subject_heading = tk.Label(results_frame, text="Subject", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            subject_heading.grid(row=0, column=1, padx=30, pady=30)
+
+            topic_heading = tk.Label(results_frame, text="Topic", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            topic_heading.grid(row=0, column=2, padx=30, pady=30)
+
+            duration_heading = tk.Label(results_frame, text="Duration", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            duration_heading.grid(row=0, column=3, padx=30, pady=30)
+
+            row_number = 1
+            for session in sessions:
+                date_label = tk.Label(results_frame, text=session.date, font=("Arial", 14), bg="#F1F5F9")
+                date_label.grid(row=row_number, column=0, padx=30, pady=5)
+
+                subject_name_label = tk.Label(results_frame, text=session.subject.name, font=("Arial", 14), bg="#F1F5F9")
+                subject_name_label.grid(row=row_number, column=1, padx=30, pady=5)
+
+                topic_name_label = tk.Label(results_frame, text=session.topic.name, font=("Arial", 14), bg="#F1F5F9")
+                topic_name_label.grid(row=row_number, column=2, padx=30, pady=5)
+
+                duration_label = tk.Label(results_frame, text=f"{session.duration} minutes", font=("Arial", 14), bg="#F1F5F9")
+                duration_label.grid(row=row_number, column=3, padx=30, pady=5)
+                
+                row_number += 1
+
+    # generate schedule button
+    tk.Button(content_frame, text="Generate Schedule", command= generate_timetable, width=20).grid(row=1, column=2, padx=10, pady=10)
+    
+    
+#Side Buttons
 tk.Button(sidebar_frame, text="Dashboard", command= show_dashboard, width=20).grid(row=0, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Subjects & Topics", command = show_subjects_topics, width=20).grid(row=1, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Revision Timetable", width=20).grid(row=2, column=0, padx=10, pady=10)
+tk.Button(sidebar_frame, text="Revision Timetable", command=show_revision_timetable, width=20).grid(row=2, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Priority Topics", command=show_priority_topics, width=20).grid(row=3, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Save / Load", width=20).grid(row=4, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Exit", command = root.destroy, width=20).grid(row=5, column=0, padx=10, pady=10)
