@@ -68,6 +68,7 @@ def add_subject():
 
 #View Subject
 def view_subject():
+    print("-----VIEW SUBJECT-----")
     if len(subjects) == 0:
         print("No subjects have been added yet")
     else:
@@ -174,6 +175,7 @@ def add_topic():
 
 #View Topic
 def view_topic():
+    print("VIEW TOPIC")
     if len(subjects) == 0:
         print("No subjects have been added yet")
     else:
@@ -274,6 +276,7 @@ def update_difficulty():
     
 #Edit topic 
 def edit_topic():
+    print("-----EDIT TOPIC-----")
     #Displays the menu until the user wants to go back to the Manage subjects and topics menu
     while True:
         print("---------- EDIT TOPICS ----------")
@@ -302,7 +305,23 @@ def delete_topic():
 
 #Revision timetable
 def view_revision_timetable():
-    print("========== REVISION TIMETABLE ==========")
+    print("---------- REVISION TIMETABLE ----------")
+    try:
+        days = int(input("How many days would you like to schedule? "))
+    except ValueError:
+        print("Please enter a valid number of days.")
+        return
+
+    if days <= 0:
+        print("Number of days must be greater than zero.")
+        return
+    
+    revision_sessions = generate_schedule(subjects, days)
+    # if empty
+    if len(revision_sessions) == 0:
+        print("No topics available to schedule")
+        return
+    
     for session in revision_sessions:
         print(f"{session.date} | {session.subject.name} | {session.topic.name} | {session.duration} minutes")
 
