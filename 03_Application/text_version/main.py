@@ -13,6 +13,7 @@ from core.revision_scheduler import generate_schedule
 from core.data_manager import save_data, load_data
 from datetime import datetime
 from core.dashboard import total_subjects, total_topics, average_confidence, next_exam, highest_priority_topic
+from core.data_manager import save_data, load_data, DATA_FILE
 
 revision_sessions = []
 subjects = []
@@ -339,6 +340,45 @@ def view_priority_topics(subjects):
             print(f"{result[0].name} - {result[1].name} | Priority: {result[2]}")
 
 #Save and Load data
+def save_load_menu():
+    global subjects
+    print("1. Save Data")
+    print("2. Load Data")
+    print("3. Return to the Main Menu")
+
+    save_choice = input("Enter an option: [1-3]: ")
+    #handling file errors
+    if save_choice == "1":
+        try:
+            save_data(subjects)
+            print("Data saved successfully.")
+        except OSError:
+            print("Unable to save data.")
+
+    elif save_choice == "2":
+        if not DATA_FILE.exists():
+            print("No saved data available.")
+            return
+        confirm = input("Are you sure you want to load data? (y/n) Any unsaved data will be lost: ").strip().lower()
+        if confirm == "y":
+            try:
+                subjects = load_data()
+                print("Data loaded successfully.")
+            except (OSError, ValueError, IndexError):
+                print("Unable to load data")
+        elif confirm == "n":
+            print("Loading cancelled.")
+        else:
+            print("Invalid confirmation. Please enter y or n")
+
+    elif save_choice == "3":
+        print("Returning to Main Menu")
+        input("Press Enter to return to the Main Menu")
+    else:
+        print("Invalid choice.")
+
+
+
 
 
 #Menus
@@ -385,7 +425,6 @@ def manage_subMenu():
         elif subMenu_choice == "9":
             print("Returning to Main Menu")
             break
-        
         else:
             print("Invalid choice. Enter a number [1-9]")
             input("Press Enter to try again...")
@@ -396,12 +435,11 @@ def display_mainMenu():
         print("1. Dashboard")
         print("2. Manage Subjects and Topics")
         print("3. Revision Timetable")
-        print("4. View Priority Topics")
+        print("4. Priority Topics")
         print("5. Save and Load Data")
         print("6. Exit")
 
 def main():
-    global subjects
     while True:
         display_mainMenu()
         mainMenu_choice = input("Enter an option [1-6]: ")
@@ -420,57 +458,19 @@ def main():
             input("Press Enter to return to the Main Menu")
 
         elif mainMenu_choice == "4":
-            days = input("How many days would you like to schedule? ")
-            # must be a digit and greater than zero
-            if days.isdigit() and int(days) > 0:
-                revision_sessions.clear()
-                revision_sessions.extend(generate_schedule(subjects, int(days)))
-
-                if revision_sessions:
-                    print("Revision schedule generated successfully!")
-                else:
-                    print("No topics available to schedule.")
-            else:
-                print("Please enter a valid number of days.")
+            view_priority_topics(subjects)
             input("Press Enter to return to the Main Menu")
 
         elif mainMenu_choice == "5":
-            #print("View Priority Topics Selected")
-            #input("Press Enter to return to the Main Menu")
-            view_priority_topics(subjects)
+            save_load_menu()
 
         elif mainMenu_choice == "6":
-            print("Progress Overview Selected")
-            input("Press Enter to return to the Main Menu")
-
-        elif mainMenu_choice == "7":
-            print("n1. Save Data")
-            print("2. Load Data")
-            print("3. Return to the Main Menu")
-
-            save_choice = input("Enter an option: [1-3]: ")
-
-            if save_choice == "1":
-                save_data(subjects)
-                print("Data saved successfully.")
-
-            elif save_choice == "2":
-                subjects = load_data()
-                print("Data loaded successfully.")
-
-            elif save_choice == "3":
-                print("Returning to Main Menu")
-                input("Press Enter to return to the Main Menu")
-            else:
-                print("Invalid choice.")
-
-        elif mainMenu_choice == "8":
             print("Exit selected")
             print("Thank you for using the Student Revision Planner!")
             break
 
         else:
-            print("Invalid choice. Enter an a number [1-8]")
+            print("Invalid choice. Enter a number [1-6]")
             input("Press Enter to try again...")
 
 if __name__ == "__main__":
