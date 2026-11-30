@@ -16,6 +16,7 @@ from core.priority import rank_topics
 from core.revision_scheduler import generate_schedule
 from core.data_manager import save_data, load_data
 from core.data_manager import DATA_FILE
+from core.dashboard import total_subjects, total_topics, average_confidence, next_exam, highest_priority_topic
 
 subjects = []
 
@@ -42,21 +43,84 @@ def clear_content():
 # displaying dashboard
 def show_dashboard():
     clear_content()
-    welcome_label = tk.Label(content_frame, 
-                         text="Welcome to Student Revision Planner",
-                         font=("Arial", 20, "bold"),
-                         bg="#F1F5F9")
+    dashboard_label = tk.Label(content_frame,text="Dashboard",font=("Arial", 24),bg="#F1F5F9")
+    dashboard_label.grid(row=0, column=0, columnspan=3, padx=30, pady=30)
 
-    welcome_label.grid(row=0, column=0, padx=30, pady=30)
+    welcome_label = tk.Label(content_frame,text="Welcome to Student Revision Planner",font=("Arial", 14),bg="#F1F5F9")
+    welcome_label.grid(row=1, column=0, columnspan=3, padx=30, pady=30)
+
+    # dashboard functions
+    subject_count = total_subjects(subjects)
+    topic_count = total_topics(subjects)
+    avg_confidence = average_confidence(subjects)
+    upcoming_exam = next_exam(subjects)
+    priority_topic = highest_priority_topic(subjects)
+
+    # frames 
+    subject_frame = tk.Frame(content_frame)
+    subject_frame.grid(row=2, column=0, columnspan=1, padx=10, pady=10, sticky="nsew")
+
+    topic_frame = tk.Frame(content_frame)
+    topic_frame.grid(row=2, column=1, columnspan=1, padx=10, pady=10, sticky="nsew")
+
+    confidence_frame = tk.Frame(content_frame)
+    confidence_frame.grid(row=2, column=2, columnspan=1, padx=10, pady=10, sticky="nsew")
+
+    exam_frame = tk.Frame(content_frame)
+    exam_frame.grid(row=3, column=0, columnspan=3, padx=10, pady=10, sticky="nsew")
+
+    priority_frame = tk.Frame(content_frame)
+    priority_frame.grid(row=4, column=0, columnspan=3, padx=10, pady=10, sticky="nsew")
+
+    # labels
+    subject_label = tk.Label(subject_frame, text="Total Subjects", font=("Arial", 14),bg="#F1F5F9")
+    subject_label.grid(row=0, column=0, padx=15, pady=10)
+
+    subject_count_label = tk.Label(subject_frame, text=subject_count, font=("Arial", 24, "bold"),bg="#F1F5F9")
+    subject_count_label.grid(row=1, column=0, padx=15, pady=10)
+
+    topic_label = tk.Label(topic_frame, text="Total Topics", font=("Arial", 14),bg="#F1F5F9")
+    topic_label.grid(row=0, column=0, padx=15, pady=10)
+
+    topic_count_label = tk.Label(topic_frame, text=topic_count,font=("Arial", 24, "bold"),bg="#F1F5F9")
+    topic_count_label.grid(row=1, column=0, padx=15, pady=10)
+
+    confidence_label = tk.Label(confidence_frame, text="Average Confidence", font=("Arial", 14),bg="#F1F5F9")
+    confidence_label.grid(row=0, column=0, padx=15, pady=10)
+
+    avg_confidence_label = tk.Label(confidence_frame,text=f"{avg_confidence:.2f}/5",font=("Arial", 24, "bold"),bg="#F1F5F9")
+    avg_confidence_label.grid(row=1, column=0, padx=15, pady=10)
+
+    exam_label = tk.Label(exam_frame, text="Next Upcoming Exam", font=("Arial", 14, "bold"),bg="#F1F5F9")
+    exam_label.grid(row=0, column=0, padx=15, pady=10)
+
+    if upcoming_exam is None:
+        exam_text = "No upcoming exams"
+    else:
+        exam_text = f"{upcoming_exam.name} - {upcoming_exam.exam_date}"
+
+    next_exam_label = tk.Label(exam_frame, text=exam_text,font=("Arial", 14),bg="#F1F5F9")
+    next_exam_label.grid(row=1, column=0, padx=15, pady=10)
+
+    priority_label = tk.Label(priority_frame, text="Highest Priority Topic",font=("Arial", 14, "bold"),bg="#F1F5F9")
+    priority_label.grid(row=0, column=0, padx=15, pady=10)
+
+    if priority_topic is None:
+        priority_text = "No priority topics available"
+    else:
+        priority_text = f"{priority_topic[0].name} - {priority_topic[1].name} | Priority: {priority_topic[2]}"
+
+    highest_priority_label = tk.Label(priority_frame, text=priority_text, font=("Arial", 14),bg="#F1F5F9")
+    highest_priority_label.grid(row=1, column=0, padx=15, pady=10)
+
+
+
+
     
-
 # displaying subjects & topics window
 def show_subjects_topics():
     clear_content()
-    subject_topics_label = tk.Label(content_frame, 
-            text="Manage Subjects and Topics",
-            font=("Arial", 20, "bold"),
-            bg="#F1F5F9")
+    subject_topics_label = tk.Label(content_frame,text="Manage Subjects and Topics",font=("Arial", 20, "bold"),bg="#F1F5F9")
     subject_topics_label.grid(row=0, column=0, padx=30, pady=30)
 
     # frames for buttons
@@ -92,17 +156,11 @@ def show_subjects_topics():
 # add subject form
 def show_add_subject_form():
     clear_content()
-    add_subject_label = tk.Label(content_frame, 
-        text="Add New Subject",
-        font=("Arial", 20, "bold"),
-        bg="#F1F5F9")
+    add_subject_label = tk.Label(content_frame,text="Add New Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
     add_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     # subject name
-    subject_name_label = tk.Label(content_frame, 
-        text="Subject Name:",
-        font=("Arial", 14, "bold"),
-                bg="#F1F5F9")
+    subject_name_label = tk.Label(content_frame,text="Subject Name:",font=("Arial", 14, "bold"),bg="#F1F5F9")
     subject_name_label.grid(row=1, column=0, padx=30, pady=30)
 
     # entry box
@@ -110,10 +168,7 @@ def show_add_subject_form():
     subject_name_entry.grid(row=1, column=1, padx=10, pady=10)
 
     # exam date 
-    exam_date_label = tk.Label(content_frame, 
-            text="Exam Date (DD/MM/YYYY):",
-            font=("Arial", 14, "bold"),
-                    bg="#F1F5F9")
+    exam_date_label = tk.Label(content_frame,text="Exam Date (DD/MM/YYYY):", font=("Arial", 14, "bold"),bg="#F1F5F9")
     exam_date_label.grid(row=2, column=0, padx=30, pady=30)
 
     exam_date_entry = tk.Entry(content_frame, width=25)
@@ -142,55 +197,34 @@ def show_add_subject_form():
         subjects.append(newSubject)
         messagebox.showinfo("Success", f"{name} added successfully!")
 
-    tk.Button(content_frame, 
-        text="Save Subject", 
-        command=save_subject,
-        width=20).grid(row=3, column=0, columnspan=2, pady=20)
+    tk.Button(content_frame,text="Save Subject",command=save_subject, width=20).grid(row=3, column=0, columnspan=2, pady=20)
 
 def show_view_subjects():
     clear_content()
-    view_subject_label = tk.Label(content_frame, 
-            text="View Subject",
-            font=("Arial", 20, "bold"),
-            bg="#F1F5F9")
+    view_subject_label = tk.Label(content_frame,text="View Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
     view_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
-        no_subjects_label = tk.Label(content_frame, 
-               text="No subjects",
-               font=("Arial", 14, "bold"),
-               bg="#F1F5F9")
+        no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Arial", 14, "bold"),bg="#F1F5F9")
         no_subjects_label.grid(row=1, column=0, padx=10, pady=10)
 
     row_number = 1
 
     for subject in subjects:
-        subject_name_label = tk.Label(content_frame,
-        text=subject.name,
-        font=("Arial", 14, "bold"),
-        bg="#F1F5F9")
+        subject_name_label = tk.Label(content_frame,text=subject.name,font=("Arial", 14, "bold"),bg="#F1F5F9")
         subject_name_label.grid(row=row_number, column=0, padx=30, pady=30)
 
-        exam_date_label = tk.Label(content_frame,
-                text=subject.exam_date,
-                font=("Arial", 14, "bold"),
-                bg="#F1F5F9")
+        exam_date_label = tk.Label(content_frame,text=subject.exam_date,font=("Arial", 14, "bold"),bg="#F1F5F9")
         exam_date_label.grid(row=row_number, column=1, padx=30, pady=30)
         row_number += 1
 
 def show_edit_subject_form():
     clear_content()
-    edit_subject_label = tk.Label(content_frame, 
-            text="Edit Subject",
-            font=("Arial", 20, "bold"),
-            bg="#F1F5F9")
+    edit_subject_label = tk.Label(content_frame,text="Edit Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
     edit_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
-            no_subjects_label = tk.Label(content_frame, 
-                   text="No subjects",
-                   font=("Arial", 14, "bold"),
-                   bg="#F1F5F9")
+            no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Arial", 14, "bold"),bg="#F1F5F9")
             no_subjects_label.grid(row=1, column=0, padx=10, pady=10)
             return
     subject_names = []
@@ -202,27 +236,18 @@ def show_edit_subject_form():
     subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
     #Select subject label
-    select_subject_label = tk.Label(content_frame, 
-                text="Select Subject:",
-                font=("Arial", 14, "bold"),
-                bg="#F1F5F9")
+    select_subject_label = tk.Label(content_frame,text="Select Subject:",font=("Arial", 14, "bold"),bg="#F1F5F9")
     select_subject_label.grid(row=1, column=0, padx=30, pady=30)
 
     #New subject name label and entry
-    new_subject_label = tk.Label(content_frame, 
-                text="New Subject Name: ",
-                font=("Arial", 14, "bold"),
-                bg="#F1F5F9")
+    new_subject_label = tk.Label(content_frame,text="New Subject Name: ",font=("Arial", 14, "bold"),bg="#F1F5F9")
     new_subject_label.grid(row=2, column=0, padx=30, pady=30)
 
     new_subject_entry = tk.Entry(content_frame, width=25)
     new_subject_entry.grid(row=2, column=1, padx=10, pady=10)
 
     #New exam date label and entry
-    new_exam_date_label = tk.Label(content_frame, 
-                    text="New Exam date (DD/MM/YYYY): ",
-                    font=("Arial", 14, "bold"),
-                    bg="#F1F5F9")
+    new_exam_date_label = tk.Label(content_frame,text="New Exam date (DD/MM/YYYY): ", font=("Arial", 14, "bold"),bg="#F1F5F9")
     new_exam_date_label.grid(row=3, column=0, padx=30, pady=30)
     
     new_exam_date_entry = tk.Entry(content_frame, width=25)
@@ -279,15 +304,11 @@ def show_edit_subject_form():
 # delete subject
 def show_delete_subject_form():
     clear_content()
-    delete_subject_label = tk.Label(content_frame, 
-                text="Delete Subject",
-                font=("Arial", 20, "bold"),
-                bg="#F1F5F9")
+    delete_subject_label = tk.Label(content_frame,text="Delete Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
     delete_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
-        tk.Label(content_frame, text="No subjects available to delete",
-                bg="#F1F5F9").grid(row=1, column=0)
+        tk.Label(content_frame, text="No subjects available to delete",bg="#F1F5F9").grid(row=1, column=0)
         return
     
     subject_names = []
@@ -298,8 +319,7 @@ def show_delete_subject_form():
     subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
     subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
-    tk.Label(content_frame, text="Select Subject:",
-                    bg="#F1F5F9").grid(row=1, column=0)
+    tk.Label(content_frame, text="Select Subject:", bg="#F1F5F9").grid(row=1, column=0)
     def delete_subject():
         selected_index = subject_dropdown.current()
 
@@ -329,10 +349,7 @@ def show_add_topic_form():
         return
     clear_content()
     
-    add_topic_label = tk.Label(content_frame, 
-            text="Add Topic",
-            font=("Arial", 20, "bold"),
-            bg="#F1F5F9")
+    add_topic_label = tk.Label(content_frame,text="Add Topic", font=("Arial", 20, "bold"), bg="#F1F5F9")
     add_topic_label.grid(row=0, column=0, padx=30, pady=30)
 
     subject_names = []
@@ -342,37 +359,25 @@ def show_add_topic_form():
     select_subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
     select_subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
-    select_subject_label = tk.Label(content_frame, 
-                text="Select Subject: ",
-                font=("Arial", 15, "bold"),
-                bg="#F1F5F9")
+    select_subject_label = tk.Label(content_frame,text="Select Subject: ", font=("Arial", 15, "bold"),bg="#F1F5F9")
     select_subject_label.grid(row=1, column=0, padx=30, pady=30)
 
     # topic name label and entry field
-    topic_name_label = tk.Label(content_frame, 
-                text="Topic Name: ",
-                font=("Arial", 15, "bold"),
-                bg="#F1F5F9")
+    topic_name_label = tk.Label(content_frame,text="Topic Name: ",font=("Arial", 15, "bold"),bg="#F1F5F9")
     topic_name_label.grid(row=2, column=0, padx=30, pady=30)
 
     topic_name_entry = tk.Entry(content_frame, width=25)
     topic_name_entry.grid(row=2, column=1, padx=10, pady=10)
 
     # difficulty label and dropdown
-    difficulty_label = tk.Label(content_frame, 
-                       text="Difficulty (1-5): ",
-                       font=("Arial", 15, "bold"),
-                       bg="#F1F5F9")
+    difficulty_label = tk.Label(content_frame,text="Difficulty (1-5): ",font=("Arial", 15, "bold"),bg="#F1F5F9")
     difficulty_label.grid(row=3, column=0, padx=30, pady=30)
     
     difficulty_dropdown = ttk.Combobox(content_frame, values=[1, 2, 3, 4, 5], state="readonly")
     difficulty_dropdown.grid(row=3, column=1, padx=10, pady=10)
     
     # confidence label and dropdown 
-    confidence_label = tk.Label(content_frame, 
-                    text="Confidence (1-5): ",
-                    font=("Arial", 15, "bold"),
-                    bg="#F1F5F9")
+    confidence_label = tk.Label(content_frame,text="Confidence (1-5): ",font=("Arial", 15, "bold"),bg="#F1F5F9")
     confidence_label.grid(row=4, column=0, padx=30, pady=30)
 
     confidence_dropdown = ttk.Combobox(content_frame, values=[1, 2, 3, 4, 5], state="readonly")
@@ -423,20 +428,14 @@ def show_view_topic_form():
         messagebox.showerror("Error", "No subjects available")
         return
     clear_content()
-    view_topic_label = tk.Label(content_frame, 
-                text="View Topics",
-                font=("Arial", 20, "bold"),
-                bg="#F1F5F9")
+    view_topic_label = tk.Label(content_frame,text="View Topics",font=("Arial", 20, "bold"),bg="#F1F5F9")
     view_topic_label.grid(row=0, column=0, padx=30, pady=30)
 
     subject_names = []
     for subject in subjects:
         subject_names.append(subject.name)
     
-    select_subject_label = tk.Label(content_frame, 
-                    text="Select Subject: ",
-                    font=("Arial", 15, "bold"),
-                    bg="#F1F5F9")
+    select_subject_label = tk.Label(content_frame,text="Select Subject: ",font=("Arial", 15, "bold"),bg="#F1F5F9")
     select_subject_label.grid(row=1, column=0, padx=30, pady=30)
 
     select_subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
@@ -456,42 +455,24 @@ def show_view_topic_form():
                     return
 
                 #headings for topic name, difficulty and confidence
-                topic_name_heading = tk.Label(content_frame,
-                                    text="Topic Name",
-                                    font=("Arial", 14, "bold"),
-                                    bg="#F1F5F9")
+                topic_name_heading = tk.Label(content_frame,text="Topic Name",font=("Arial", 14, "bold"),bg="#F1F5F9")
                 topic_name_heading.grid(row=3, column=0, padx=30, pady=30)
 
-                difficulty_heading = tk.Label(content_frame,
-                                    text="Difficulty",
-                                    font=("Arial", 14, "bold"),
-                                    bg="#F1F5F9")
+                difficulty_heading = tk.Label(content_frame,text="Difficulty",font=("Arial", 14, "bold"),bg="#F1F5F9")
                 difficulty_heading.grid(row=3, column=1, padx=30, pady=30)
 
-                confidence_heading = tk.Label(content_frame,
-                                                    text="Confidence",
-                                                    font=("Arial", 14, "bold"),
-                                                    bg="#F1F5F9")
+                confidence_heading = tk.Label(content_frame,text="Confidence",font=("Arial", 14, "bold"),bg="#F1F5F9")
                 confidence_heading.grid(row=3, column=2, padx=30, pady=30)
 
                 row_number = 4
                 for topic in subject.topics:
-                    topic_name_label = tk.Label(content_frame,
-                            text=topic.name,
-                            font=("Arial", 14, "bold"),
-                            bg="#F1F5F9")
+                    topic_name_label = tk.Label(content_frame,text=topic.name,font=("Arial", 14, "bold"),bg="#F1F5F9")
                     topic_name_label.grid(row=row_number, column=0, padx=30, pady=30)
                     
-                    difficulty_label = tk.Label(content_frame,
-                            text=topic.difficulty,
-                            font=("Arial", 14, "bold"),
-                            bg="#F1F5F9")
+                    difficulty_label = tk.Label(content_frame,text=topic.difficulty,font=("Arial", 14, "bold"),bg="#F1F5F9")
                     difficulty_label.grid(row=row_number, column=1, padx=30, pady=30)
 
-                    confidence_label = tk.Label(content_frame,
-                            text=topic.confidence,
-                            font=("Arial", 14, "bold"),
-                            bg="#F1F5F9")
+                    confidence_label = tk.Label(content_frame,text=topic.confidence,font=("Arial", 14, "bold"),bg="#F1F5F9")
                     confidence_label.grid(row=row_number, column=2, padx=30, pady=30)
 
                     row_number += 1
@@ -501,10 +482,7 @@ def show_view_topic_form():
  # edit topic
 def show_edit_topic_form():
     clear_content()
-    edit_topic_label = tk.Label(content_frame,
-                text="Edit Topic",
-                font=("Arial", 20, "bold"),
-                bg="#F1F5F9")
+    edit_topic_label = tk.Label(content_frame,text="Edit Topic",font=("Arial", 20, "bold"),bg="#F1F5F9")
     edit_topic_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
@@ -516,51 +494,33 @@ def show_edit_topic_form():
         subject_names.append(subject.name)
 
     # Select subject
-    tk.Label(content_frame, text="Select Subject:",
-             font=("Arial", 14, "bold"),
-             bg="#F1F5F9").grid(row=1, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Select Subject:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=1, column=0, padx=30, pady=10)
 
-    subject_dropdown = ttk.Combobox(content_frame,
-                                    values=subject_names,
-                                    state="readonly")
+    subject_dropdown = ttk.Combobox(content_frame,values=subject_names,state="readonly")
     subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
     # Select topic
-    tk.Label(content_frame, text="Select Topic:",
-             font=("Arial", 14, "bold"),
-             bg="#F1F5F9").grid(row=2, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Select Topic:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=2, column=0, padx=30, pady=10)
 
-    topic_dropdown = ttk.Combobox(content_frame,
-                                  values=[],
-                                  state="readonly")
+    topic_dropdown = ttk.Combobox(content_frame,values=[],state="readonly")
     topic_dropdown.grid(row=2, column=1, padx=10, pady=10)
 
     # Topic name
-    tk.Label(content_frame, text="Topic Name:",
-             font=("Arial", 14, "bold"),
-             bg="#F1F5F9").grid(row=3, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Topic Name:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=3, column=0, padx=30, pady=10)
 
     topic_name_entry = tk.Entry(content_frame)
     topic_name_entry.grid(row=3, column=1, padx=10, pady=10)
 
     # Difficulty
-    tk.Label(content_frame, text="Difficulty:",
-             font=("Arial", 14, "bold"),
-             bg="#F1F5F9").grid(row=4, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Difficulty:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=4, column=0, padx=30, pady=10)
 
-    difficulty_dropdown = ttk.Combobox(content_frame,
-                                       values=[1, 2, 3, 4, 5],
-                                       state="readonly")
+    difficulty_dropdown = ttk.Combobox(content_frame,values=[1, 2, 3, 4, 5],state="readonly")
     difficulty_dropdown.grid(row=4, column=1, padx=10, pady=10)
 
     # Confidence
-    tk.Label(content_frame, text="Confidence:",
-             font=("Arial", 14, "bold"),
-             bg="#F1F5F9").grid(row=5, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Confidence:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=5, column=0, padx=30, pady=10)
 
-    confidence_dropdown = ttk.Combobox(content_frame,
-                                       values=[1, 2, 3, 4, 5],
-                                       state="readonly")
+    confidence_dropdown = ttk.Combobox(content_frame,values=[1, 2, 3, 4, 5],state="readonly")
     confidence_dropdown.grid(row=5, column=1, padx=10, pady=10)
 
     # Populate topic dropdown
@@ -643,10 +603,7 @@ def show_edit_topic_form():
 def show_delete_topic_form():
     clear_content()
 
-    delete_topic_label = tk.Label(content_frame, 
-                    text="Delete Topic",
-                    font=("Arial", 20, "bold"),
-                    bg="#F1F5F9")
+    delete_topic_label = tk.Label(content_frame,text="Delete Topic",font=("Arial", 20, "bold"),bg="#F1F5F9")
     delete_topic_label.grid(row=0, column=0, padx=30, pady=30)
     
     if len(subjects) == 0:
@@ -660,14 +617,12 @@ def show_delete_topic_form():
     
     tk.Label(content_frame, text="Select Subject:", bg="#F1F5F9").grid(row=1, column=0)
     
-    subject_dropdown = ttk.Combobox(content_frame,
-                        values=subject_names, state="readonly")
+    subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
     subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
     tk.Label(content_frame, text="Select Topic:", bg="#F1F5F9").grid(row=2, column=0)
 
-    topic_dropdown = ttk.Combobox(content_frame,
-                values=[], state="readonly")
+    topic_dropdown = ttk.Combobox(content_frame,values=[], state="readonly")
     topic_dropdown.grid(row=2, column=1, padx=10, pady=10)
 
 
@@ -712,10 +667,7 @@ def show_delete_topic_form():
 def show_priority_topics():
     clear_content()
 
-    priority_topics_label = tk.Label(content_frame, 
-                    text="Priority Topics",
-                    font=("Arial", 20, "bold"),
-                    bg="#F1F5F9")
+    priority_topics_label = tk.Label(content_frame, text="Priority Topics",font=("Arial", 20, "bold"),bg="#F1F5F9")
     priority_topics_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
@@ -847,8 +799,6 @@ def show_save_load():
 
     tk.Button(content_frame, text="Save Data", command=save_gui, width=20).grid(row=1, column=0, padx=10, pady=10)
     tk.Button(content_frame, text="Load Data", command=load_gui, width=20).grid(row=2, column=0, padx=10, pady=10)
-
-
 
 #Side Buttons
 tk.Button(sidebar_frame, text="Dashboard", command= show_dashboard, width=20).grid(row=0, column=0, padx=10, pady=10)
