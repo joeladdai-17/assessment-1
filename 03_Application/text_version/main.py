@@ -12,13 +12,32 @@ from core.priority import rank_topics
 from core.revision_scheduler import generate_schedule
 from core.data_manager import save_data, load_data
 from datetime import datetime
+from core.dashboard import total_subjects, total_topics, average_confidence, next_exam, highest_priority_topic
 
 revision_sessions = []
 subjects = []
 
 # Dashboard
 def dashboard():
-    pass
+    print("----------DASHBOARD----------")
+    print(f"Total Subjects: {total_subjects(subjects)}")
+    print(f"Total Topics: {total_topics(subjects)}")
+    print(f"Average Confidence: {average_confidence(subjects):.2f}/5")
+
+    #next upcoming exam
+    upcoming_exam = next_exam(subjects)
+    if upcoming_exam is None:
+        print("No upcoming exams")
+    else:
+        print(f"Next Exam: {upcoming_exam.name} - {upcoming_exam.exam_date}")
+
+    #highest priority topic
+    highest_priority = highest_priority_topic(subjects)
+    if highest_priority is None:
+        print("No priority topics available")
+    else:
+        print(f"Highest Priority: {highest_priority[0].name} - {highest_priority[1].name} | Priority: {highest_priority[2]}")
+    
 
 #Subject management
 # Add Subject
@@ -370,7 +389,7 @@ def main():
 
         # Handling users menu selection
         if mainMenu_choice == "1":
-            print("Dashboard Selected")
+            dashboard()
             input("Press Enter to return to the Main Menu")
 
         elif mainMenu_choice == "2":
