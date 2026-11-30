@@ -441,12 +441,17 @@ def show_view_topic_form():
     select_subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
     select_subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
+    results_frame = tk.Frame(content_frame, bg="#F1F5F9")
+    results_frame.grid(row=3, column=0, columnspan=3, sticky="nsew")
+
     #view topics functionality
     def view_topics():
         select_subject = select_subject_dropdown.get()
         if select_subject == "":
             messagebox.showerror("Error","Please select a subject")
             return
+        for widget in results_frame.winfo_children():
+            widget.destroy()
 
         for subject in subjects:
             if subject.name == select_subject:
@@ -455,24 +460,24 @@ def show_view_topic_form():
                     return
 
                 #headings for topic name, difficulty and confidence
-                topic_name_heading = tk.Label(content_frame,text="Topic Name",font=("Arial", 14, "bold"),bg="#F1F5F9")
-                topic_name_heading.grid(row=3, column=0, padx=30, pady=30)
+                topic_name_heading = tk.Label(results_frame,text="Topic Name",font=("Arial", 14, "bold"),bg="#F1F5F9")
+                topic_name_heading.grid(row=0, column=0, padx=30, pady=30)
 
-                difficulty_heading = tk.Label(content_frame,text="Difficulty",font=("Arial", 14, "bold"),bg="#F1F5F9")
-                difficulty_heading.grid(row=3, column=1, padx=30, pady=30)
+                difficulty_heading = tk.Label(results_frame,text="Difficulty",font=("Arial", 14, "bold"),bg="#F1F5F9")
+                difficulty_heading.grid(row=0, column=1, padx=30, pady=30)
 
-                confidence_heading = tk.Label(content_frame,text="Confidence",font=("Arial", 14, "bold"),bg="#F1F5F9")
-                confidence_heading.grid(row=3, column=2, padx=30, pady=30)
+                confidence_heading = tk.Label(results_frame,text="Confidence",font=("Arial", 14, "bold"),bg="#F1F5F9")
+                confidence_heading.grid(row=0, column=2, padx=30, pady=30)
 
-                row_number = 4
+                row_number = 1
                 for topic in subject.topics:
-                    topic_name_label = tk.Label(content_frame,text=topic.name,font=("Arial", 14, "bold"),bg="#F1F5F9")
+                    topic_name_label = tk.Label(results_frame,text=topic.name,font=("Arial", 14, "bold"),bg="#F1F5F9")
                     topic_name_label.grid(row=row_number, column=0, padx=30, pady=30)
                     
-                    difficulty_label = tk.Label(content_frame,text=topic.difficulty,font=("Arial", 14, "bold"),bg="#F1F5F9")
+                    difficulty_label = tk.Label(results_frame,text=topic.difficulty,font=("Arial", 14, "bold"),bg="#F1F5F9")
                     difficulty_label.grid(row=row_number, column=1, padx=30, pady=30)
 
-                    confidence_label = tk.Label(content_frame,text=topic.confidence,font=("Arial", 14, "bold"),bg="#F1F5F9")
+                    confidence_label = tk.Label(results_frame,text=topic.confidence,font=("Arial", 14, "bold"),bg="#F1F5F9")
                     confidence_label.grid(row=row_number, column=2, padx=30, pady=30)
 
                     row_number += 1
