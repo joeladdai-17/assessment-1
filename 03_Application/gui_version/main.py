@@ -14,6 +14,8 @@ from core.subject import Subject
 from core.topic import Topic
 from core.priority import rank_topics
 from core.revision_scheduler import generate_schedule
+from core.data_manager import save_data, load_data
+from core.data_manager import DATA_FILE
 
 subjects = []
 
@@ -293,9 +295,7 @@ def show_delete_subject_form():
     for subject in subjects:
         subject_names.append(subject.name) 
 
-    subject_dropdown = ttk.Combobox(content_frame,
-                                     values=subject_names,
-                                     state="readonly")
+    subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
     subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
     tk.Label(content_frame, text="Select Subject:",
@@ -815,14 +815,47 @@ def show_revision_timetable():
 
     # generate schedule button
     tk.Button(content_frame, text="Generate Schedule", command= generate_timetable, width=20).grid(row=1, column=2, padx=10, pady=10)
-    
-    
+# Save and Load Data
+def show_save_load():
+    clear_content()
+    save_load_heading = tk.Label(content_frame, text="Save/Load Data", font=("Arial", 20, "bold"), bg="#F1F5F9")
+    save_load_heading.grid(row=0, column=0, padx=30, pady=30)
+
+    def save_gui():
+        # File handling 
+        try:
+            save_data(subjects)
+            messagebox.showinfo("Success", "Revision data saved successfully")
+        except OSError:
+            messagebox.showerror("Error", "Unable to save revision data. Please try again.")
+    def load_gui():
+        global subjects
+        if not DATA_FILE.exists():
+            messagebox.showerror("Error", "No revision data found")
+            return
+        # confirmation message
+        confirm_load = messagebox.askyesno("Confirm Load", "Loading saved data will " \
+        "replace your current revision data. Any unsaved changes will be lost. Do you "\
+        "want to continue?")
+        if not confirm_load:
+            return
+        try:
+            subjects = load_data()
+            messagebox.showinfo("Success", "Revision data loaded successfully")
+        except (OSError, ValueError, IndexError):
+            messagebox.showerror("Error", "Unable to load revision data. Please check the saved file")
+
+    tk.Button(content_frame, text="Save Data", command=save_gui, width=20).grid(row=1, column=0, padx=10, pady=10)
+    tk.Button(content_frame, text="Load Data", command=load_gui, width=20).grid(row=2, column=0, padx=10, pady=10)
+
+
+
 #Side Buttons
 tk.Button(sidebar_frame, text="Dashboard", command= show_dashboard, width=20).grid(row=0, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Subjects & Topics", command = show_subjects_topics, width=20).grid(row=1, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Revision Timetable", command=show_revision_timetable, width=20).grid(row=2, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Priority Topics", command=show_priority_topics, width=20).grid(row=3, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Save / Load", width=20).grid(row=4, column=0, padx=10, pady=10)
+tk.Button(sidebar_frame, text="Save / Load",command=show_save_load, width=20).grid(row=4, column=0, padx=10, pady=10)
 tk.Button(sidebar_frame, text="Exit", command = root.destroy, width=20).grid(row=5, column=0, padx=10, pady=10)
 
 # Running application

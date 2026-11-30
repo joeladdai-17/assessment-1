@@ -44,7 +44,7 @@ def load_data():
 #if an existing subject is already there
             existing_subject = None
             for subject in subjects:
-                if subject.name == subject.name:
+                if subject.name == subject_name:
                     existing_subject = subject
                     break
 
@@ -54,6 +54,5 @@ def load_data():
 
             if topic_name != "":
                 topic = Topic(topic_name, int(difficulty), int(confidence))
-                existing_subject.add_topic(topic)
-                
+                existing_subject.add_topic(topic)   
     return subjects
