@@ -1,6 +1,4 @@
 # Student Revision Planner - Text Version 
-# note to self: ensure validation is improved throughout after general text application is functional
-
 # Imports
 import sys
 from pathlib import Path 
@@ -13,21 +11,41 @@ from core.topic import Topic
 from core.priority import rank_topics
 from core.revision_scheduler import generate_schedule
 from core.data_manager import save_data, load_data
+from datetime import datetime
 
 revision_sessions = []
 subjects = []
 
-#Subject and topic functions
+# Dashboard
+def dashboard():
+    pass
+
+#Subject management
 # Add Subject
 def add_subject():
+    print("-----ADD SUBJECT-----")
     # name and exam date
-    subjectName = input("Enter subject name: ")
-    subject_examDate = input("Enter exam date: (DD/MM/YYYY)")
+    subjectName = input("Enter subject name: ").strip()
+    subject_examDate = input("Enter exam date: (DD/MM/YYYY): ").strip()
+
+    if subjectName == "" or subject_examDate == "":
+        print("Please fill in all fields.")
+        return
+
+    if subjectName.isdigit():
+        print("Invalid subject name is purely numerical")
+        return
+    # exam date validation
+    try:
+        datetime.strptime(subject_examDate, "%d/%m/%Y")
+    except ValueError:
+        print("Invalid exam date. Please use DD/MM/YYYY.")
+        return
     newSubject = Subject(subjectName, subject_examDate)
     subjects.append(newSubject)
-    print(f"{subjectName} has been added successfully")
-    # checking how many subjects are stored temporarily
-    print(len(subjects))
+
+    print(f"{subjectName} has been added successfully!")
+    
 
 #View Subject
 def view_subject():
@@ -41,12 +59,79 @@ def view_subject():
 
 #Edit Subject
 def edit_subject():
-    pass
+    print("-----EDIT SUBJECT-----")
+
+    #no subjects
+    if len(subjects) == 0:
+        print("No subjects available")
+        return
+    view_subject()
+    try:
+        subject_index = int(input("Select a subject: ")) - 1
+    except ValueError:
+        print("Please enter a valid number")
+        return
+
+    if subject_index < 0 or subject_index >= len(subjects):
+        print("Invalid subject selection")
+        return
+
+    selected_subject = subjects[subject_index]
+
+    new_name = input("Enter new subject name: ").strip()
+    new_exam_date = input("Enter new exam date (DD/MM/YYYY): ")
+
+    if new_name == "" or new_exam_date == "":
+        print("Please fill in all fields")
+        return
+    
+    #numerical values
+    if new_name.isdigit():
+        print("Invalid subject name is purely numerical")
+        return
+    
+    # date validation
+    try:
+        datetime.strptime(new_exam_date, "%d/%m/%Y")
+    except ValueError:
+        print("Invalid exam date. Please use DD/MM/YYYY.")
+        return
+    selected_subject.name = new_name
+    selected_subject.exam_date = new_exam_date
+
+    print(f"{new_name} updated successfully!")
 
 #Delete Subject
 def delete_subject():
-    pass
+    print("-----DELETE SUBJECT-----")
+    #no subjects
+    if len(subjects) == 0:
+        print("No subjects available to delete")
+        return
+    view_subject()
+    try:
+        subject_index = int(input("Select a subject: ")) - 1
+    except ValueError:
+        print("Invalid input. Please enter a subject number")
+        return
+    
+    if subject_index < 0 or subject_index >= len(subjects):
+        print("Invalid selection. Please select an available subject")
+        return
+    
+    selected_subject = subjects[subject_index]
+    #confirmation message
+    confirm = input(f"Are you sure you want to delete {selected_subject.name}? (y/n): ").strip().lower()
 
+    if confirm == "y":
+        subjects.pop(subject_index)
+        print(f"{selected_subject.name} has been deleted successfully!")
+    elif confirm == "n":
+        print("Subject deletion cancelled")
+    else:
+        print("Invalid choice. Please enter 'y' or 'n' ")
+
+#Topic management
 #Add Topic
 def add_topic():
     print("-----ADD TOPIC-----")
@@ -93,8 +178,6 @@ def view_topic():
                     print(f"Difficulty: {topic.difficulty}/5")
                     print(f"Confidence: {topic.confidence}/5")
                     number += 1
-
-        
 #Updating the confidence rating
 #user is able to update the confidence rating of an existing topic
 def update_confidence():
@@ -170,7 +253,6 @@ def update_difficulty():
         else:
             print("Invalid subject selection")
     
-
 #Edit topic 
 def edit_topic():
     #Displays the menu until the user wants to go back to the Manage subjects and topics menu
@@ -195,8 +277,17 @@ def edit_topic():
             print("Invalid choice. Enter a number [1-3]")
             input("Press Enter to try again...")
 
-                    
+#Delete topic
+def delete_topic():
+    pass
 
+#Revision timetable
+def view_revision_timetable():
+    print("========== REVISION TIMETABLE ==========")
+    for session in revision_sessions:
+        print(f"{session.date} | {session.subject.name} | {session.topic.name} | {session.duration} minutes")
+
+#Priority topics
 def view_priority_topics(subjects):
     priority_topics = rank_topics(subjects)
 
@@ -209,36 +300,26 @@ def view_priority_topics(subjects):
         for result in priority_topics:
             print(f"{result[0].name} - {result[1].name} | Priority: {result[2]}")
 
-# creating view timetable function
-def view_revision_timetable():
-    print("========== REVISION TIMETABLE ==========")
-    for session in revision_sessions:
-        print(f"{session.date} | {session.subject.name} | {session.topic.name} | {session.duration} minutes")
+#Save and Load data
 
 
-#Delete topic
-def delete_topic():
-    pass
-
-#4. Revision functions
-# Viewing Revision timetable
-def view_timetable():
-    pass
-
-
-# Display Manage Subjects and Topics Menu
+#Menus
+# Manage Subjects and Topics Menu
 def manage_subMenu():
     # Sub-menu 
     while True:
         print("---------- MANAGE SUBJECTS AND TOPICS ----------")
         print("1. Add Subjects")
         print("2. View Subjects")
-        print("3. Add Topic")
-        print("4. View Topic")
-        print("5. Edit topic")
-        print("6. Return to Main Menu")
+        print("3. Edit Subjects")
+        print("4. Delete Subjects")
+        print("5. Add Topic")
+        print("6. View Topic")
+        print("7. Edit Topic")
+        print("8. Delete Topic")
+        print("9. Return to Main Menu")
 
-        subMenu_choice = input("Enter an option [1-6]: ")
+        subMenu_choice = input("Enter an option [1-9]: ")
         if subMenu_choice == "1":
             add_subject()
 
@@ -246,40 +327,46 @@ def manage_subMenu():
             view_subject()
 
         elif subMenu_choice == "3":
-            add_topic()
+            edit_subject()
 
         elif subMenu_choice == "4":
-            view_topic()
+            delete_subject()
 
         elif subMenu_choice == "5":
-            edit_topic()
+            add_topic()
 
         elif subMenu_choice == "6":
+            view_topic()
+
+        elif subMenu_choice == "7":
+            edit_topic()
+
+        elif subMenu_choice == "8":
+            delete_topic()
+
+        elif subMenu_choice == "9":
             print("Returning to Main Menu")
             break
         
         else:
-            print("Invalid choice. Enter a number [1-6]")
+            print("Invalid choice. Enter a number [1-9]")
             input("Press Enter to try again...")
 
-
-# Display Main Menu
+# Main Menu
 def display_mainMenu():
         print("----------STUDENT REVISION PLANNER ----------")
         print("1. Dashboard")
         print("2. Manage Subjects and Topics")
-        print("3. View Revision Timetable")
-        print("4. Generate Revision Schedule")  
-        print("5. View Priority Topics")
-        print("6. Progress Overview")
-        print("7. Save and Load Data")
-        print("8. Exit")
+        print("3. Revision Timetable")
+        print("4. View Priority Topics")
+        print("5. Save and Load Data")
+        print("6. Exit")
 
 def main():
     global subjects
     while True:
         display_mainMenu()
-        mainMenu_choice = input("Enter an option [1-8]: ")
+        mainMenu_choice = input("Enter an option [1-6]: ")
 
         # Handling users menu selection
         if mainMenu_choice == "1":
