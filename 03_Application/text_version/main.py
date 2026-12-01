@@ -87,6 +87,7 @@ def edit_subject():
         print("No subjects available")
         return
     view_subject()
+
     try:
         subject_index = int(input("Select a subject: ")) - 1
     except ValueError:
@@ -156,19 +157,42 @@ def delete_subject():
 #Add Topic
 def add_topic():
     print("-----ADD TOPIC-----")
-    #List of subjects
+    if len(subjects) == 0:
+        print("No subjects available. Please add a subject first.")
+        return
     view_subject()
 
-    #users selected subject choice
-    subject_choice = input("Enter one of the following subject numbers: ")
-    subject_index = int(subject_choice)-1
+    #validating subject choices
+    try:
+        subject_index = int(input("Select a subject: "))-1
+    except ValueError:
+        print("Please enter a valid subject number.")
+        return
+
+    if subject_index < 0 or subject_index >= len(subjects):
+        print("Invalid subject selection.")
+        return
     selected_subject = subjects[subject_index]
 
+    # Topic name validation
     #allowing user to add a topic with a confidence and difficulty rating 
-    topic_name = input("Enter topic name: ")
-    topic_difficulty = int(input("Enter difficulty ([1-5], 1 = Very easy, 5 = Very difficult)"))
-    topic_confidence = int(input("Enter a confidence rating ([1-5]," \
-    "1 = Very low, 5 = Very high):"))
+
+    topic_name = input("Enter topic name: ").strip()
+
+    if topic_name == "":
+        print("Topic name cannot be empty.")
+        return
+    try:
+        topic_difficulty = int(input("Enter difficulty ([1-5], 1 = Very easy, 5 = Very difficult): "))
+        topic_confidence = int(input("Enter a confidence rating ([1-5]," \
+        "1 = Very low, 5 = Very high): "))
+    except ValueError:
+        print("Please enter a valid numerical rating.")
+        return
+
+    if not 1 <= topic_difficulty <= 5 or not 1 <= topic_confidence <= 5:
+        print("Difficulty and confidence must be between 1 and 5.")
+        return
 
     new_topic = Topic(topic_name, topic_difficulty, topic_confidence)
     selected_subject.add_topic(new_topic)
@@ -176,14 +200,18 @@ def add_topic():
 
 #View Topic
 def view_topic():
-    print("VIEW TOPIC")
+    print("-----VIEW TOPIC-----")
     if len(subjects) == 0:
         print("No subjects have been added yet")
     else:
         view_subject()
-
-        subject_choice = input("Enter one of the following subject numbers: ")
-        subject_index = int(subject_choice)-1
+        # Validating numerical subject selections
+        try:
+            subject_choice = input("Enter one of the following subject numbers: ")
+            subject_index = int(subject_choice)-1
+        except ValueError:
+            print("Please enter a valid subject number")
+            return
 
         if subject_index < 0 or subject_index >= len(subjects):
             print("Invalid subject number")
@@ -200,109 +228,141 @@ def view_topic():
                     print(f"Difficulty: {topic.difficulty}/5")
                     print(f"Confidence: {topic.confidence}/5")
                     number += 1
-#Updating the confidence rating
-#user is able to update the confidence rating of an existing topic
-def update_confidence():
-    # showing the available subjects, numbered options
-    subject_number = 1
-    for subject in subjects:
-        print(f" {subject_number}. {subject.name}")
-        subject_number += 1
 
-    userChoice = int(input("Please select a subject: "))
-    # checking is the users input is valid
-    if userChoice >= 1 and userChoice <= len(subjects):
-        selected_subject = subjects[userChoice -1]
-
-        topic_number = 1
-        # showing the topics within the selected subjects
-        for topic in selected_subject.topics:
-            print(f" {topic_number}. {topic.name}")
-            topic_number += 1
-        
-        topic_choice = int(input("Please select a topic: "))
-        #checking that the user input for topic choice is valid
-        if topic_choice >= 1 and topic_choice <= len(selected_subject.topics):
-            selected_topic = selected_subject.topics[topic_choice - 1]
-            print(f"Confidence: {selected_topic.confidence}/5")
-            #Shows the current confidence rating and asks for a new rating
-            new_confidence = int(input("Please enter a new confidence rating [1-5]/5: "))
-            # Validation to only accept confidence ratings between 1-5
-            if new_confidence >=1 and new_confidence <=5:
-                selected_topic.update_confidence(new_confidence)
-                print(f"{selected_topic.name} has been updated to {new_confidence}/5!")
-            else:
-                print("Invalid input... Try Again!")
-        else:
-            print("Invalid topic selection")
-    else:
-        print("Invalid subject selection")
-
-def update_difficulty():
-    # same structure for updating the users difficulty rating
-     # showing the available subjects, numbered options
-        subject_number = 1
-        for subject in subjects:
-            print(f" {subject_number}. {subject.name}")
-            subject_number += 1
-    
-        userChoice = int(input("Please select a subject: "))
-        # checking is the users input is valid
-        if userChoice >= 1 and userChoice <= len(subjects):
-            selected_subject = subjects[userChoice -1]
-    
-            topic_number = 1
-            # showing the topics within the selected subjects
-            for topic in selected_subject.topics:
-                print(f" {topic_number}. {topic.name}")
-                topic_number += 1
-            
-            topic_choice = int(input("Please select a topic: "))
-            #checking that the user input for topic choice is valid
-            if topic_choice >= 1 and topic_choice <= len(selected_subject.topics):
-                selected_topic = selected_subject.topics[topic_choice - 1]
-                print(f"Difficulty: {selected_topic.difficulty}/5")
-                #Shows the current difficulty rating and asks for a new rating
-                new_difficulty = int(input("Please enter a new difficulty rating [1-5]/5: "))
-                # Validation to only accept difficulty ratings between 1-5
-                if new_difficulty >=1 and new_difficulty <=5:
-                    selected_topic.update_difficulty(new_difficulty)
-                    print(f"{selected_topic.name} has been updated to {new_difficulty}/5!")
-                else:
-                    print("Invalid input... Try Again!")
-            else:
-                print("Invalid topic selection")
-        else:
-            print("Invalid subject selection")
-    
 #Edit topic 
 def edit_topic():
     print("-----EDIT TOPIC-----")
-    #Displays the menu until the user wants to go back to the Manage subjects and topics menu
-    while True:
-        print("---------- EDIT TOPICS ----------")
-        print("1. Update Confidence")
-        print("2. Update Difficulty")
-        print("3. Return to Manage Subjects and Topics")
+    if len(subjects) == 0:
+        print("No subjects available")
+        return
+    view_subject()
 
-        editChoice = input("Enter an option [1-3]: ")
-        if editChoice == "1":
-            update_confidence()
-                
-        elif editChoice == "2":
-            update_difficulty()
-                    
-        elif editChoice == "3":
-            print("Returning to Manage Subjects and Topics")
-            break
-                    
-        else:
-            print("Invalid choice. Enter a number [1-3]")
-            input("Press Enter to try again...")
+    # validation
+    try:
+        subject_index = int(input("Select a subject: ")) - 1
+    except ValueError:
+        print("Invalid input. Please enter a subject number")
+        return
+        
+    if subject_index < 0 or subject_index >= len(subjects):
+        print("Invalid selection. Please select an available subject")
+        return
+    
+    selected_subject = subjects[subject_index]
+
+    if len(selected_subject.topics) == 0:
+        print("No topics available to edit.")
+        return
+    
+    topic_number = 1
+    for topic in selected_subject.topics:
+        print(f"{topic_number}. {topic.name}")
+        topic_number += 1
+
+    try:
+        topic_index = int(input("Select a topic: "))-1
+    except ValueError:
+        print("Invalid input. Please enter a topic number.")
+        return
+    
+    if topic_index < 0 or topic_index >= len(selected_subject.topics):
+        print("Invalid topic selection.")
+        return 
+    
+    selected_topic = selected_subject.topics[topic_index]
+
+    #show current data
+    print(f"Current name: {selected_topic.name}")
+    print(f"Current difficulty: {selected_topic.difficulty}/5")
+    print(f"Current confidence: {selected_topic.confidence}/5")
+
+    new_name = input("Enter new topic: ").strip()
+    # validation
+    if new_name == "":
+        print("Topic name cannot be empty.")
+        return
+
+    try:
+        new_difficulty = int(input("Please enter a new difficulty rating [1-5]/5: "))
+        new_confidence = int(input("Please enter a new confidence rating [1-5]/5: "))
+    except ValueError:
+        print("Please enter valid ratings")
+        return
+    
+    # ratings must be between 1-5
+    if new_difficulty < 1 or new_difficulty > 5:
+        print("Difficulty must be between 1-5.")
+        return
+
+    if new_confidence < 1 or new_confidence > 5:
+            print("Confidence must be between 1-5.")
+            return
+    
+    # new topic details
+    selected_topic.name = new_name
+    selected_topic.update_difficulty(new_difficulty)
+    selected_topic.update_confidence(new_confidence)
+
+    print(f"Topic '{selected_topic.name}' updated successfully!")
 
 #Delete topic
 def delete_topic():
-    pass
+    if len(subjects) == 0:
+        print("No subjects available")
+        return
+    view_subject()
+
+    # validation
+    try:
+        subject_index = int(input("Select a subject: ")) - 1
+    except ValueError:
+        print("Invalid input. Please enter a subject number")
+        return
+        
+    if subject_index < 0 or subject_index >= len(subjects):
+        print("Invalid selection. Please select an available subject")
+        return
+    
+    selected_subject = subjects[subject_index]
+
+    if len(selected_subject.topics) == 0:
+        print("No topics available to delete.")
+        return
+
+    topic_number = 1
+    for topic in selected_subject.topics:
+        print(f"{topic_number}. {topic.name}")
+        topic_number += 1
+
+    try:
+        topic_index = int(input("Select a topic: "))-1
+    except ValueError:
+        print("Invalid input. Please enter a topic number.")
+        return
+    
+    if topic_index < 0 or topic_index >= len(selected_subject.topics):
+        print("Invalid topic selection.")
+        return 
+    
+    selected_topic = selected_subject.topics[topic_index]
+
+    #confirmation message
+    confirm = input(f"Are you sure you want to delete {selected_topic.name}? (y/n): ").strip().lower()
+
+    if confirm == "y":
+        selected_subject.topics.pop(topic_index)
+        print(f"{selected_topic.name} has been deleted successfully!")
+    elif confirm == "n":
+        print("Topic deletion cancelled")
+    else:
+        print("Invalid choice. Please enter 'y' or 'n' ")
+
+
+
+    
+
+    
+    
 
 #Revision timetable
 def view_revision_timetable():
@@ -377,10 +437,6 @@ def save_load_menu():
     else:
         print("Invalid choice.")
 
-
-
-
-
 #Menus
 # Manage Subjects and Topics Menu
 def manage_subMenu():
@@ -432,6 +488,7 @@ def manage_subMenu():
 # Main Menu
 def display_mainMenu():
         print("----------STUDENT REVISION PLANNER ----------")
+        print("Welcome to the Main Menu!")
         print("1. Dashboard")
         print("2. Manage Subjects and Topics")
         print("3. Revision Timetable")
