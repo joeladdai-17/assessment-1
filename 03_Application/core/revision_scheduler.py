@@ -1,5 +1,9 @@
+# GenAI Acknowledgement:
+# I acknowledge the use of Claude (Sonnet 5.5, Anthrophic, https://claude.ai)
+# to review a draft of my work and provide feedback on code structure and readability.
+
 from datetime import date, timedelta
-#from core.priority import calc_priority
+from core.priority import calc_priority
 from core.priority import rank_topics
 from core.revision_session import RevisionSession
 
@@ -15,7 +19,7 @@ def generate_schedule(subjects, number_of_days):
     start_date = date.today()
 
     topic_index = 0
-    #distributing the topics across requested days
+    # Distributing the topics across requested days
     for day in range(number_of_days):
         session_date = start_date + timedelta(days=day)
         session_date =session_date.strftime("%d/%m/%Y")

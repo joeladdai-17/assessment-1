@@ -1,3 +1,7 @@
+# GenAI Acknowledgement:
+# I acknowledge the use of Claude (Sonnet 5.5, Anthrophic, https://claude.ai)
+# to review a draft of my work and provide feedback on code structure and readability.
+
 # GUI Version
 # Importing modules
 import tkinter as tk
@@ -112,10 +116,6 @@ def show_dashboard():
 
     highest_priority_label = tk.Label(priority_frame, text=priority_text, font=("Arial", 14),bg="#F1F5F9")
     highest_priority_label.grid(row=1, column=0, padx=15, pady=10)
-
-
-
-
     
 # displaying subjects & topics window
 def show_subjects_topics():

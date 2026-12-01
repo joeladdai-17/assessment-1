@@ -1,3 +1,7 @@
+# GenAI Acknowledgement:
+# I acknowledge the use of Claude (Sonnet 5.5, Anthrophic, https://claude.ai)
+# to review a draft of my work and provide feedback on code structure and readability.
+
 from datetime import datetime
 from core.priority import rank_topics
 # Calculating the total number of subjects

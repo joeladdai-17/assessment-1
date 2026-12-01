@@ -1,8 +1,12 @@
+# GenAI Acknowledgement:
+# I acknowledge the use of Claude (Sonnet 5.5, Anthrophic, https://claude.ai)
+# to review a draft of my work and provide feedback on code structure and readability.
+
 # Student Revision Planner - Text Version 
 # Imports
 import sys
 from pathlib import Path 
-# importing the shared core classes
+# Importing the shared core classes
 application_folder = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(application_folder))
 
@@ -10,7 +14,6 @@ from core.subject import Subject
 from core.topic import Topic
 from core.priority import rank_topics
 from core.revision_scheduler import generate_schedule
-from core.data_manager import save_data, load_data
 from datetime import datetime
 from core.dashboard import total_subjects, total_topics, average_confidence, next_exam, highest_priority_topic
 from core.data_manager import save_data, load_data, DATA_FILE
@@ -18,21 +21,64 @@ from core.data_manager import save_data, load_data, DATA_FILE
 revision_sessions = []
 subjects = []
 
+# Subject selection and validation
+def select_subject():
+    """"Return the selected subject or None if there's no subjects"""
+    if len(subjects) == 0:
+            print("No subjects available. Please add a subject first.")
+            return None
+    view_subject()
+
+    # Validating subject choices
+    try:
+        subject_index = int(input("Select a subject: "))-1
+    except ValueError:
+        print("Please enter a valid subject number.")
+        return None
+
+    if subject_index < 0 or subject_index >= len(subjects):
+        print("Invalid subject selection.")
+        return None
+    return subjects[subject_index]
+
+def select_topic(subject):
+    """Return the selected topic or None if there's no topics"""
+    if len(subject.topics) == 0:
+        print("No topics available to select.")
+        return None
+        
+    topic_number = 1
+    for topic in subject.topics:
+        print(f"{topic_number}. {topic.name}")
+        topic_number += 1
+
+    try:
+        topic_index = int(input("Select a topic: "))-1
+    except ValueError:
+        print("Invalid input. Please enter a topic number.")
+        return None
+    
+    if topic_index < 0 or topic_index >= len(subject.topics):
+        print("Invalid topic selection.")
+        return None
+    return subject.topics[topic_index]
+
 # Dashboard
 def dashboard():
+    """Display an overall summary of revision progress"""
     print("----------DASHBOARD----------")
     print(f"Total Subjects: {total_subjects(subjects)}")
     print(f"Total Topics: {total_topics(subjects)}")
     print(f"Average Confidence: {average_confidence(subjects):.2f}/5")
 
-    #next upcoming exam
+    # Next upcoming exam
     upcoming_exam = next_exam(subjects)
     if upcoming_exam is None:
         print("No upcoming exams")
     else:
         print(f"Next Exam: {upcoming_exam.name} - {upcoming_exam.exam_date}")
 
-    #highest priority topic
+    # Highest priority topic
     highest_priority = highest_priority_topic(subjects)
     if highest_priority is None:
         print("No priority topics available")
@@ -40,11 +86,12 @@ def dashboard():
         print(f"Highest Priority: {highest_priority[0].name} - {highest_priority[1].name} | Priority: {highest_priority[2]}")
     
 
-#Subject management
+# Subject management
 # Add Subject
 def add_subject():
+    """Creates a subject"""
     print("-----ADD SUBJECT-----")
-    # name and exam date
+    # Name and exam date
     subjectName = input("Enter subject name: ").strip()
     subject_examDate = input("Enter exam date: (DD/MM/YYYY): ").strip()
 
@@ -55,7 +102,7 @@ def add_subject():
     if subjectName.isdigit():
         print("Invalid subject name is purely numerical")
         return
-    # exam date validation
+    # Exam date validation
     try:
         datetime.strptime(subject_examDate, "%d/%m/%Y")
     except ValueError:
@@ -67,8 +114,9 @@ def add_subject():
     print(f"{subjectName} has been added successfully!")
     
 
-#View Subject
+# View Subject
 def view_subject():
+    """Shows all the available subjects with exam dates"""
     print("-----VIEW SUBJECT-----")
     if len(subjects) == 0:
         print("No subjects have been added yet")
@@ -78,41 +126,27 @@ def view_subject():
             print(f" {number}. {item.name} - Exam Date: {item.exam_date}")
             number += 1
 
-#Edit Subject
+# Edit Subject
 def edit_subject():
+    """Allows user to edit a selected subject"""
     print("-----EDIT SUBJECT-----")
-
-    #no subjects
-    if len(subjects) == 0:
-        print("No subjects available")
+    selected_subject = select_subject()
+    if selected_subject is None:
         return
-    view_subject()
-
-    try:
-        subject_index = int(input("Select a subject: ")) - 1
-    except ValueError:
-        print("Please enter a valid number")
-        return
-
-    if subject_index < 0 or subject_index >= len(subjects):
-        print("Invalid subject selection")
-        return
-
-    selected_subject = subjects[subject_index]
 
     new_name = input("Enter new subject name: ").strip()
-    new_exam_date = input("Enter new exam date (DD/MM/YYYY): ")
+    new_exam_date = input("Enter new exam date (DD/MM/YYYY): ").strip()
 
     if new_name == "" or new_exam_date == "":
         print("Please fill in all fields")
         return
     
-    #numerical values
+    # Numerical validation
     if new_name.isdigit():
         print("Invalid subject name is purely numerical")
         return
     
-    # date validation
+    # Date validation
     try:
         datetime.strptime(new_exam_date, "%d/%m/%Y")
     except ValueError:
@@ -123,59 +157,34 @@ def edit_subject():
 
     print(f"{new_name} updated successfully!")
 
-#Delete Subject
+# Delete Subject
 def delete_subject():
+    """Allows user to delete a selected subject"""
     print("-----DELETE SUBJECT-----")
-    #no subjects
-    if len(subjects) == 0:
-        print("No subjects available to delete")
+    selected_subject = select_subject()
+    if selected_subject is None:
         return
-    view_subject()
-    try:
-        subject_index = int(input("Select a subject: ")) - 1
-    except ValueError:
-        print("Invalid input. Please enter a subject number")
-        return
-    
-    if subject_index < 0 or subject_index >= len(subjects):
-        print("Invalid selection. Please select an available subject")
-        return
-    
-    selected_subject = subjects[subject_index]
-    #confirmation message
+    # Confirmation message
     confirm = input(f"Are you sure you want to delete {selected_subject.name}? (y/n): ").strip().lower()
 
     if confirm == "y":
-        subjects.pop(subject_index)
+        subjects.remove(selected_subject)
         print(f"{selected_subject.name} has been deleted successfully!")
     elif confirm == "n":
         print("Subject deletion cancelled")
     else:
         print("Invalid choice. Please enter 'y' or 'n' ")
 
-#Topic management
-#Add Topic
+# Topic management
+# Add Topic
 def add_topic():
+    """Creates a topic within selected subject"""
     print("-----ADD TOPIC-----")
-    if len(subjects) == 0:
-        print("No subjects available. Please add a subject first.")
+    selected_subject = select_subject()
+    if selected_subject is None:
         return
-    view_subject()
-
-    #validating subject choices
-    try:
-        subject_index = int(input("Select a subject: "))-1
-    except ValueError:
-        print("Please enter a valid subject number.")
-        return
-
-    if subject_index < 0 or subject_index >= len(subjects):
-        print("Invalid subject selection.")
-        return
-    selected_subject = subjects[subject_index]
-
     # Topic name validation
-    #allowing user to add a topic with a confidence and difficulty rating 
+    # Allowing user to add a topic with a confidence and difficulty rating 
 
     topic_name = input("Enter topic name: ").strip()
 
@@ -198,86 +207,43 @@ def add_topic():
     selected_subject.add_topic(new_topic)
     print(f"Topic '{topic_name}' successfully added to {selected_subject.name}!")
 
-#View Topic
+# View Topic
 def view_topic():
+    """Display all topics among the selected subject"""
     print("-----VIEW TOPIC-----")
-    if len(subjects) == 0:
-        print("No subjects have been added yet")
-    else:
-        view_subject()
-        # Validating numerical subject selections
-        try:
-            subject_choice = input("Enter one of the following subject numbers: ")
-            subject_index = int(subject_choice)-1
-        except ValueError:
-            print("Please enter a valid subject number")
-            return
-
-        if subject_index < 0 or subject_index >= len(subjects):
-            print("Invalid subject number")
-        else:
-            selected_subject = subjects[subject_index]
-            print(f"Topics for {selected_subject.name}:")
-
-            if len(selected_subject.topics) == 0:
-                print("No topics have been added yet")
-            else:
-                number = 1
-                for topic in selected_subject.topics:
-                    print(f"{number}. {topic.name}")
-                    print(f"Difficulty: {topic.difficulty}/5")
-                    print(f"Confidence: {topic.confidence}/5")
-                    number += 1
-
-#Edit topic 
-def edit_topic():
-    print("-----EDIT TOPIC-----")
-    if len(subjects) == 0:
-        print("No subjects available")
+    selected_subject = select_subject()
+    if selected_subject is None:
         return
-    view_subject()
-
-    # validation
-    try:
-        subject_index = int(input("Select a subject: ")) - 1
-    except ValueError:
-        print("Invalid input. Please enter a subject number")
-        return
-        
-    if subject_index < 0 or subject_index >= len(subjects):
-        print("Invalid selection. Please select an available subject")
-        return
-    
-    selected_subject = subjects[subject_index]
-
+    print(f"Topics for {selected_subject.name}:")
     if len(selected_subject.topics) == 0:
-        print("No topics available to edit.")
+        print("No topics have been added yet")
+    else:
+        number = 1
+        for topic in selected_subject.topics:
+            print(f"{number}. {topic.name}")
+            print(f"Difficulty: {topic.difficulty}/5")
+            print(f"Confidence: {topic.confidence}/5")
+            number += 1
+
+# Edit topic 
+def edit_topic():
+    """Update name, difficulty and confidence of a selected topic."""
+    print("-----EDIT TOPIC-----")
+    selected_subject = select_subject()
+    if selected_subject is None:
         return
     
-    topic_number = 1
-    for topic in selected_subject.topics:
-        print(f"{topic_number}. {topic.name}")
-        topic_number += 1
-
-    try:
-        topic_index = int(input("Select a topic: "))-1
-    except ValueError:
-        print("Invalid input. Please enter a topic number.")
+    selected_topic = select_topic(selected_subject)
+    if selected_topic is None:
         return
-    
-    if topic_index < 0 or topic_index >= len(selected_subject.topics):
-        print("Invalid topic selection.")
-        return 
-    
-    selected_topic = selected_subject.topics[topic_index]
 
-    #show current data
+    # Show current data
     print(f"Current name: {selected_topic.name}")
     print(f"Current difficulty: {selected_topic.difficulty}/5")
     print(f"Current confidence: {selected_topic.confidence}/5")
 
     new_name = input("Enter new topic: ").strip()
-    # validation
+    # Validation
     if new_name == "":
         print("Topic name cannot be empty.")
         return
@@ -289,7 +255,7 @@ def edit_topic():
         print("Please enter valid ratings")
         return
     
-    # ratings must be between 1-5
+    # Ratings must be between 1-5
     if new_difficulty < 1 or new_difficulty > 5:
         print("Difficulty must be between 1-5.")
         return
@@ -298,74 +264,40 @@ def edit_topic():
             print("Confidence must be between 1-5.")
             return
     
-    # new topic details
+    # New topic details
     selected_topic.name = new_name
     selected_topic.update_difficulty(new_difficulty)
     selected_topic.update_confidence(new_confidence)
 
     print(f"Topic '{selected_topic.name}' updated successfully!")
 
-#Delete topic
+# Delete topic
 def delete_topic():
-    if len(subjects) == 0:
-        print("No subjects available")
-        return
-    view_subject()
+    """Delete Topic from a selected subject"""
+    print("-----DELETE TOPIC-----")
 
-    # validation
-    try:
-        subject_index = int(input("Select a subject: ")) - 1
-    except ValueError:
-        print("Invalid input. Please enter a subject number")
-        return
-        
-    if subject_index < 0 or subject_index >= len(subjects):
-        print("Invalid selection. Please select an available subject")
-        return
-    
-    selected_subject = subjects[subject_index]
-
-    if len(selected_subject.topics) == 0:
-        print("No topics available to delete.")
+    selected_subject = select_subject()
+    if selected_subject is None:
         return
 
-    topic_number = 1
-    for topic in selected_subject.topics:
-        print(f"{topic_number}. {topic.name}")
-        topic_number += 1
-
-    try:
-        topic_index = int(input("Select a topic: "))-1
-    except ValueError:
-        print("Invalid input. Please enter a topic number.")
+    selected_topic = select_topic(selected_subject)
+    if selected_topic is None:
         return
-    
-    if topic_index < 0 or topic_index >= len(selected_subject.topics):
-        print("Invalid topic selection.")
-        return 
-    
-    selected_topic = selected_subject.topics[topic_index]
 
-    #confirmation message
+    # Confirmation message
     confirm = input(f"Are you sure you want to delete {selected_topic.name}? (y/n): ").strip().lower()
 
     if confirm == "y":
-        selected_subject.topics.pop(topic_index)
+        selected_subject.topics.remove(selected_topic)
         print(f"{selected_topic.name} has been deleted successfully!")
     elif confirm == "n":
         print("Topic deletion cancelled")
     else:
         print("Invalid choice. Please enter 'y' or 'n' ")
 
-
-
-    
-
-    
-    
-
-#Revision timetable
+# Revision timetable
 def view_revision_timetable():
+    """Generates and shows revision timetable"""
     print("---------- REVISION TIMETABLE ----------")
     try:
         days = int(input("How many days would you like to schedule? "))
@@ -376,9 +308,8 @@ def view_revision_timetable():
     if days <= 0:
         print("Number of days must be greater than zero.")
         return
-    
     revision_sessions = generate_schedule(subjects, days)
-    # if empty
+   
     if len(revision_sessions) == 0:
         print("No topics available to schedule")
         return
@@ -386,28 +317,30 @@ def view_revision_timetable():
     for session in revision_sessions:
         print(f"{session.date} | {session.subject.name} | {session.topic.name} | {session.duration} minutes")
 
-#Priority topics
+# Priority topics
 def view_priority_topics(subjects):
+    """Shows topics in order of highest to lowest priority"""
     priority_topics = rank_topics(subjects)
 
-    #Statement for if there's no priority topics available
+    # Statement for if there's no priority topics available
     if len(priority_topics) == 0:
         print("There are no priority topics available")
     else:
-        # displaying the priority revision topics
+        # Displaying the priority revision topics
         print("---------- PRIORITY REVISION TOPICS ----------")
         for result in priority_topics:
             print(f"{result[0].name} - {result[1].name} | Priority: {result[2]}")
 
-#Save and Load data
+# Save and Load data
 def save_load_menu():
+    """Saving and loading data"""
     global subjects
     print("1. Save Data")
     print("2. Load Data")
     print("3. Return to the Main Menu")
 
     save_choice = input("Enter an option: [1-3]: ")
-    #handling file errors
+    # Handling file errors
     if save_choice == "1":
         try:
             save_data(subjects)
@@ -437,9 +370,9 @@ def save_load_menu():
     else:
         print("Invalid choice.")
 
-#Menus
-# Manage Subjects and Topics Menu
+# Menus
 def manage_subMenu():
+    """Manage subjects and topics submenu"""
     # Sub-menu 
     while True:
         print("---------- MANAGE SUBJECTS AND TOPICS ----------")
@@ -487,6 +420,7 @@ def manage_subMenu():
 
 # Main Menu
 def display_mainMenu():
+        """Main menu of the student revision planner"""
         print("----------STUDENT REVISION PLANNER ----------")
         print("Welcome to the Main Menu!")
         print("1. Dashboard")
@@ -497,10 +431,10 @@ def display_mainMenu():
         print("6. Exit")
 
 def main():
+    """Run main menu"""
     while True:
         display_mainMenu()
         mainMenu_choice = input("Enter an option [1-6]: ")
-
         # Handling users menu selection
         if mainMenu_choice == "1":
             dashboard()

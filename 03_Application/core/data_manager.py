@@ -1,13 +1,17 @@
+# GenAI Acknowledgement:
+# I acknowledge the use of Claude (Sonnet 5.5, Anthrophic, https://claude.ai)
+# to review a draft of my work and provide feedback on code structure and readability.
+
 import csv
 from pathlib import Path
 
 from core.subject import Subject
 from core.topic import Topic
 
-# fixed CSV file for both text and gui versions
+# Fixed CSV file for both text and gui versions
 DATA_FILE = Path(__file__).resolve().parent.parent / "revision_data.csv"
 
-#saving data
+# Saving data
 def save_data(subjects):
     with open(DATA_FILE, "w", newline="") as file:
         writer = csv.writer(file)
@@ -23,7 +27,7 @@ def save_data(subjects):
                                  topic.difficulty,
                                  topic.confidence])
 
-#loading saved subjects and topics
+# Loading saved subjects and topics
 def load_data():
     subjects = []
 
@@ -41,7 +45,7 @@ def load_data():
             difficulty = row[3]
             confidence = row[4]
 
-#if an existing subject is already there
+# If an existing subject is already there
             existing_subject = None
             for subject in subjects:
                 if subject.name == subject_name:
