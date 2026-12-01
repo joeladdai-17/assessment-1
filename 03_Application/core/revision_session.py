@@ -1,4 +1,4 @@
-#Creating a revision session class
+# Creating a revision session class
 class RevisionSession():
     def __init__(self, subject, topic, date, duration):
         self.subject = subject 

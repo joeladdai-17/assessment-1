@@ -24,5 +24,6 @@ print("Sessions generated:", len(sessions))
 
 for session in sessions:
     print(session.subject.name, session.topic.name, session.date)
-    print("Empty subjects:", len(generate_schedule([], 3)))
-    print("Zero days:", len(generate_schedule(subjects, 0)))
+
+print("Empty subjects:", len(generate_schedule([], 3)))
+print("Zero days:", len(generate_schedule(subjects, 0)))

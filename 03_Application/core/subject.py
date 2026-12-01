@@ -1,3 +1,7 @@
+# GenAI Acknowledgement:
+# I acknowledge the use of Claude (Sonnet 5.5, Anthrophic, https://claude.ai)
+# to review a draft of my work and provide feedback on code structure
+
 from datetime import datetime, date
 # Importing my Topic class
 from .topic import Topic
@@ -20,10 +24,10 @@ class Subject():
 
 # Calculating how many days left until an exam
     def days_until_exam(self):
-        #Retrieving stored subject exam date and converting the string into an object
+        # Retrieving stored subject exam date and converting the string into an object
         exam = datetime.strptime(self.exam_date, "%d/%m/%Y").date()
         today = date.today()
-        # days remaining = exam date - todays date
+        # Days remaining = exam date - todays date
         difference = exam - today
         return difference.days
 
@@ -50,13 +54,6 @@ class Subject():
         else:
             return 1
         
-        
-        
-
-if __name__ == "__main__":
-    biology = Subject("Biology", "01/01/2027")
-    print(biology.days_until_exam())
-    print(biology.exam_urgency())
 
 
 

@@ -1,5 +1,8 @@
-
-
+import sys
+from pathlib import Path 
+# importing the shared core classes
+application_folder = Path(__file__).resolve().parent.parent / "03_Application"
+sys.path.insert(0, str(application_folder))
 # quick test for the priority calculations
 from core.subject import Subject
 from core.topic import Topic

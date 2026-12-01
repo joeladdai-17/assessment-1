@@ -11,7 +11,7 @@ def calc_priority(subject, topic):
     priority = (6 - confidence) + difficulty + exam
     return priority
 
-#collects topics and ranks them 
+# Collects topics and ranks them 
 def rank_topics(subjects):
     priority_topics = []
     for subject in subjects:
