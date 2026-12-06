@@ -1,7 +1,6 @@
 # GenAI Acknowledgement:
 # I acknowledge the use of Claude (Sonnet 5.5, Anthrophic, https://claude.ai)
 # to review a draft of my work and provide feedback on code structure and readability.
-
 # GUI Version
 # Importing modules
 import tkinter as tk
@@ -24,15 +23,26 @@ from core.dashboard import total_subjects, total_topics, average_confidence, nex
 
 subjects = []
 
+#colours
+sidebar_colour = "#17263C"
+background_colour = "#F1F5F9"
+card_colour = "#FFFFFF"
+primary_colour = "#2563EB"
+text_colour = "#17263C"
+second_colour = "#64748B"
+delete_colour = "#DC2626"
+
 # Windows and frames
 root = tk.Tk()
 root.title("Student Revision Planner")
-root.geometry("900x600")
+root.geometry("1100x700")
+root.configure(bg=background_colour)
 
-sidebar_frame = tk.Frame(root, bg="#1E293B", width=200)
+sidebar_frame = tk.Frame(root, bg=sidebar_colour, width=220)
 sidebar_frame.grid(row=0, column=0, sticky="ns")
+sidebar_frame.grid_rowconfigure(6, weight=1)
 
-content_frame = tk.Frame(root, bg="#F1F5F9")
+content_frame = tk.Frame(root, bg=background_colour)
 content_frame.grid(row=0, column=1, sticky="nsew")
 
 root.grid_rowconfigure(0, weight=1)
@@ -47,11 +57,15 @@ def clear_content():
 # displaying dashboard
 def show_dashboard():
     clear_content()
-    dashboard_label = tk.Label(content_frame,text="Dashboard",font=("Arial", 24),bg="#F1F5F9")
-    dashboard_label.grid(row=0, column=0, columnspan=3, padx=30, pady=30)
+    content_frame.grid_columnconfigure(0, weight=1)
+    content_frame.grid_columnconfigure(1, weight=1)
+    content_frame.grid_columnconfigure(2, weight=1)
 
-    welcome_label = tk.Label(content_frame,text="Welcome to Student Revision Planner",font=("Arial", 14),bg="#F1F5F9")
-    welcome_label.grid(row=1, column=0, columnspan=3, padx=30, pady=30)
+    dashboard_label = tk.Label(content_frame,text="Dashboard",font=("Segoe UI", 24, "bold"),bg=background_colour, fg=text_colour)
+    dashboard_label.grid(row=0, column=0, columnspan=3, padx=30, pady=(25, 5), sticky="w")
+
+    welcome_label = tk.Label(content_frame,text="Welcome to Student Revision Planner",font=("Segoe UI", 12),bg=background_colour,fg=second_colour)
+    welcome_label.grid(row=1, column=0, columnspan=3, padx=30, pady=(0, 20), stick="w")
 
     # dashboard functions
     subject_count = total_subjects(subjects)
@@ -61,41 +75,41 @@ def show_dashboard():
     priority_topic = highest_priority_topic(subjects)
 
     # frames 
-    subject_frame = tk.Frame(content_frame)
-    subject_frame.grid(row=2, column=0, columnspan=1, padx=10, pady=10, sticky="nsew")
+    subject_frame = tk.Frame(content_frame, bg=card_colour)
+    subject_frame.grid(row=2, column=0, columnspan=1,padx=10, pady=10, sticky="nsew")
 
-    topic_frame = tk.Frame(content_frame)
+    topic_frame = tk.Frame(content_frame, bg=card_colour)
     topic_frame.grid(row=2, column=1, columnspan=1, padx=10, pady=10, sticky="nsew")
 
-    confidence_frame = tk.Frame(content_frame)
+    confidence_frame = tk.Frame(content_frame, bg=card_colour)
     confidence_frame.grid(row=2, column=2, columnspan=1, padx=10, pady=10, sticky="nsew")
 
-    exam_frame = tk.Frame(content_frame)
+    exam_frame = tk.Frame(content_frame, bg=card_colour)
     exam_frame.grid(row=3, column=0, columnspan=3, padx=10, pady=10, sticky="nsew")
 
-    priority_frame = tk.Frame(content_frame)
+    priority_frame = tk.Frame(content_frame, bg=card_colour)
     priority_frame.grid(row=4, column=0, columnspan=3, padx=10, pady=10, sticky="nsew")
 
     # labels
-    subject_label = tk.Label(subject_frame, text="Total Subjects", font=("Arial", 14),bg="#F1F5F9")
+    subject_label = tk.Label(subject_frame, text="Total Subjects", font=("Segoe UI", 12),bg=card_colour, fg=second_colour)
     subject_label.grid(row=0, column=0, padx=15, pady=10)
 
-    subject_count_label = tk.Label(subject_frame, text=subject_count, font=("Arial", 24, "bold"),bg="#F1F5F9")
+    subject_count_label = tk.Label(subject_frame, text=subject_count, font=("Segoe UI", 28, "bold"),bg=card_colour, fg=text_colour)
     subject_count_label.grid(row=1, column=0, padx=15, pady=10)
 
-    topic_label = tk.Label(topic_frame, text="Total Topics", font=("Arial", 14),bg="#F1F5F9")
+    topic_label = tk.Label(topic_frame, text="Total Topics", font=("Segoe UI", 12),bg=card_colour, fg=second_colour)
     topic_label.grid(row=0, column=0, padx=15, pady=10)
 
-    topic_count_label = tk.Label(topic_frame, text=topic_count,font=("Arial", 24, "bold"),bg="#F1F5F9")
+    topic_count_label = tk.Label(topic_frame, text=topic_count,font=("Segoe UI", 28, "bold"),bg=card_colour, fg=text_colour)
     topic_count_label.grid(row=1, column=0, padx=15, pady=10)
 
-    confidence_label = tk.Label(confidence_frame, text="Average Confidence", font=("Arial", 14),bg="#F1F5F9")
+    confidence_label = tk.Label(confidence_frame, text="Average Confidence", font=("Segoe UI", 12),bg=card_colour, fg=second_colour)
     confidence_label.grid(row=0, column=0, padx=15, pady=10)
 
-    avg_confidence_label = tk.Label(confidence_frame,text=f"{avg_confidence:.2f}/5",font=("Arial", 24, "bold"),bg="#F1F5F9")
+    avg_confidence_label = tk.Label(confidence_frame,text=f"{avg_confidence:.2f}/5",font=("Segoe UI", 28, "bold"),bg=card_colour, fg=text_colour)
     avg_confidence_label.grid(row=1, column=0, padx=15, pady=10)
 
-    exam_label = tk.Label(exam_frame, text="Next Upcoming Exam", font=("Arial", 14, "bold"),bg="#F1F5F9")
+    exam_label = tk.Label(exam_frame, text="Next Upcoming Exam", font=("Segoe UI", 14, "bold"),bg=card_colour, fg=text_colour)
     exam_label.grid(row=0, column=0, padx=15, pady=10)
 
     if upcoming_exam is None:
@@ -103,10 +117,10 @@ def show_dashboard():
     else:
         exam_text = f"{upcoming_exam.name} - {upcoming_exam.exam_date}"
 
-    next_exam_label = tk.Label(exam_frame, text=exam_text,font=("Arial", 14),bg="#F1F5F9")
+    next_exam_label = tk.Label(exam_frame, text=exam_text,font=("Segoe UI", 12),bg=card_colour, fg=text_colour)
     next_exam_label.grid(row=1, column=0, padx=15, pady=10)
 
-    priority_label = tk.Label(priority_frame, text="Highest Priority Topic",font=("Arial", 14, "bold"),bg="#F1F5F9")
+    priority_label = tk.Label(priority_frame, text="Highest Priority Topic",font=("Segoe UI", 14, "bold"),bg=card_colour, fg=text_colour)
     priority_label.grid(row=0, column=0, padx=15, pady=10)
 
     if priority_topic is None:
@@ -114,13 +128,13 @@ def show_dashboard():
     else:
         priority_text = f"{priority_topic[0].name} - {priority_topic[1].name} | Priority: {priority_topic[2]}"
 
-    highest_priority_label = tk.Label(priority_frame, text=priority_text, font=("Arial", 14),bg="#F1F5F9")
+    highest_priority_label = tk.Label(priority_frame, text=priority_text, font=("Segoe UI", 12),bg=card_colour, fg=primary_colour)
     highest_priority_label.grid(row=1, column=0, padx=15, pady=10)
     
 # displaying subjects & topics window
 def show_subjects_topics():
     clear_content()
-    subject_topics_label = tk.Label(content_frame,text="Manage Subjects and Topics",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    subject_topics_label = tk.Label(content_frame,text="Manage Subjects and Topics",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     subject_topics_label.grid(row=0, column=0, padx=30, pady=30)
 
     # frames for buttons
@@ -156,11 +170,11 @@ def show_subjects_topics():
 # add subject form
 def show_add_subject_form():
     clear_content()
-    add_subject_label = tk.Label(content_frame,text="Add New Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    add_subject_label = tk.Label(content_frame,text="Add New Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     add_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     # subject name
-    subject_name_label = tk.Label(content_frame,text="Subject Name:",font=("Arial", 14, "bold"),bg="#F1F5F9")
+    subject_name_label = tk.Label(content_frame,text="Subject Name:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
     subject_name_label.grid(row=1, column=0, padx=30, pady=30)
 
     # entry box
@@ -168,7 +182,7 @@ def show_add_subject_form():
     subject_name_entry.grid(row=1, column=1, padx=10, pady=10)
 
     # exam date 
-    exam_date_label = tk.Label(content_frame,text="Exam Date (DD/MM/YYYY):", font=("Arial", 14, "bold"),bg="#F1F5F9")
+    exam_date_label = tk.Label(content_frame,text="Exam Date (DD/MM/YYYY):", font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
     exam_date_label.grid(row=2, column=0, padx=30, pady=30)
 
     exam_date_entry = tk.Entry(content_frame, width=25)
@@ -201,30 +215,30 @@ def show_add_subject_form():
 
 def show_view_subjects():
     clear_content()
-    view_subject_label = tk.Label(content_frame,text="View Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    view_subject_label = tk.Label(content_frame,text="View Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     view_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
-        no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Arial", 14, "bold"),bg="#F1F5F9")
+        no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
         no_subjects_label.grid(row=1, column=0, padx=10, pady=10)
 
     row_number = 1
 
     for subject in subjects:
-        subject_name_label = tk.Label(content_frame,text=subject.name,font=("Arial", 14, "bold"),bg="#F1F5F9")
+        subject_name_label = tk.Label(content_frame,text=subject.name,font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
         subject_name_label.grid(row=row_number, column=0, padx=30, pady=30)
 
-        exam_date_label = tk.Label(content_frame,text=subject.exam_date,font=("Arial", 14, "bold"),bg="#F1F5F9")
+        exam_date_label = tk.Label(content_frame,text=subject.exam_date,font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
         exam_date_label.grid(row=row_number, column=1, padx=30, pady=30)
         row_number += 1
 
 def show_edit_subject_form():
     clear_content()
-    edit_subject_label = tk.Label(content_frame,text="Edit Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    edit_subject_label = tk.Label(content_frame,text="Edit Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     edit_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
-            no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Arial", 14, "bold"),bg="#F1F5F9")
+            no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
             no_subjects_label.grid(row=1, column=0, padx=10, pady=10)
             return
     subject_names = []
@@ -236,18 +250,18 @@ def show_edit_subject_form():
     subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
     #Select subject label
-    select_subject_label = tk.Label(content_frame,text="Select Subject:",font=("Arial", 14, "bold"),bg="#F1F5F9")
+    select_subject_label = tk.Label(content_frame,text="Select Subject:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
     select_subject_label.grid(row=1, column=0, padx=30, pady=30)
 
     #New subject name label and entry
-    new_subject_label = tk.Label(content_frame,text="New Subject Name: ",font=("Arial", 14, "bold"),bg="#F1F5F9")
+    new_subject_label = tk.Label(content_frame,text="New Subject Name: ",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
     new_subject_label.grid(row=2, column=0, padx=30, pady=30)
 
     new_subject_entry = tk.Entry(content_frame, width=25)
     new_subject_entry.grid(row=2, column=1, padx=10, pady=10)
 
     #New exam date label and entry
-    new_exam_date_label = tk.Label(content_frame,text="New Exam date (DD/MM/YYYY): ", font=("Arial", 14, "bold"),bg="#F1F5F9")
+    new_exam_date_label = tk.Label(content_frame,text="New Exam date (DD/MM/YYYY): ", font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
     new_exam_date_label.grid(row=3, column=0, padx=30, pady=30)
     
     new_exam_date_entry = tk.Entry(content_frame, width=25)
@@ -304,7 +318,7 @@ def show_edit_subject_form():
 # delete subject
 def show_delete_subject_form():
     clear_content()
-    delete_subject_label = tk.Label(content_frame,text="Delete Subject",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    delete_subject_label = tk.Label(content_frame,text="Delete Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     delete_subject_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
@@ -349,7 +363,7 @@ def show_add_topic_form():
         return
     clear_content()
     
-    add_topic_label = tk.Label(content_frame,text="Add Topic", font=("Arial", 20, "bold"), bg="#F1F5F9")
+    add_topic_label = tk.Label(content_frame,text="Add Topic", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
     add_topic_label.grid(row=0, column=0, padx=30, pady=30)
 
     subject_names = []
@@ -359,25 +373,25 @@ def show_add_topic_form():
     select_subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
     select_subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
-    select_subject_label = tk.Label(content_frame,text="Select Subject: ", font=("Arial", 15, "bold"),bg="#F1F5F9")
+    select_subject_label = tk.Label(content_frame,text="Select Subject: ", font=("Segoe UI", 15, "bold"),bg="#F1F5F9")
     select_subject_label.grid(row=1, column=0, padx=30, pady=30)
 
     # topic name label and entry field
-    topic_name_label = tk.Label(content_frame,text="Topic Name: ",font=("Arial", 15, "bold"),bg="#F1F5F9")
+    topic_name_label = tk.Label(content_frame,text="Topic Name: ",font=("Segoe UI", 15, "bold"),bg="#F1F5F9")
     topic_name_label.grid(row=2, column=0, padx=30, pady=30)
 
     topic_name_entry = tk.Entry(content_frame, width=25)
     topic_name_entry.grid(row=2, column=1, padx=10, pady=10)
 
     # difficulty label and dropdown
-    difficulty_label = tk.Label(content_frame,text="Difficulty (1-5): ",font=("Arial", 15, "bold"),bg="#F1F5F9")
+    difficulty_label = tk.Label(content_frame,text="Difficulty (1-5): ",font=("Segoe UI", 15, "bold"),bg="#F1F5F9")
     difficulty_label.grid(row=3, column=0, padx=30, pady=30)
     
     difficulty_dropdown = ttk.Combobox(content_frame, values=[1, 2, 3, 4, 5], state="readonly")
     difficulty_dropdown.grid(row=3, column=1, padx=10, pady=10)
     
     # confidence label and dropdown 
-    confidence_label = tk.Label(content_frame,text="Confidence (1-5): ",font=("Arial", 15, "bold"),bg="#F1F5F9")
+    confidence_label = tk.Label(content_frame,text="Confidence (1-5): ",font=("Segoe UI", 15, "bold"),bg="#F1F5F9")
     confidence_label.grid(row=4, column=0, padx=30, pady=30)
 
     confidence_dropdown = ttk.Combobox(content_frame, values=[1, 2, 3, 4, 5], state="readonly")
@@ -428,14 +442,14 @@ def show_view_topic_form():
         messagebox.showerror("Error", "No subjects available")
         return
     clear_content()
-    view_topic_label = tk.Label(content_frame,text="View Topics",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    view_topic_label = tk.Label(content_frame,text="View Topics",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     view_topic_label.grid(row=0, column=0, padx=30, pady=30)
 
     subject_names = []
     for subject in subjects:
         subject_names.append(subject.name)
     
-    select_subject_label = tk.Label(content_frame,text="Select Subject: ",font=("Arial", 15, "bold"),bg="#F1F5F9")
+    select_subject_label = tk.Label(content_frame,text="Select Subject: ",font=("Segoe UI", 15, "bold"),bg="#F1F5F9")
     select_subject_label.grid(row=1, column=0, padx=30, pady=30)
 
     select_subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
@@ -460,24 +474,24 @@ def show_view_topic_form():
                     return
 
                 #headings for topic name, difficulty and confidence
-                topic_name_heading = tk.Label(results_frame,text="Topic Name",font=("Arial", 14, "bold"),bg="#F1F5F9")
+                topic_name_heading = tk.Label(results_frame,text="Topic Name",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
                 topic_name_heading.grid(row=0, column=0, padx=30, pady=30)
 
-                difficulty_heading = tk.Label(results_frame,text="Difficulty",font=("Arial", 14, "bold"),bg="#F1F5F9")
+                difficulty_heading = tk.Label(results_frame,text="Difficulty",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
                 difficulty_heading.grid(row=0, column=1, padx=30, pady=30)
 
-                confidence_heading = tk.Label(results_frame,text="Confidence",font=("Arial", 14, "bold"),bg="#F1F5F9")
+                confidence_heading = tk.Label(results_frame,text="Confidence",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
                 confidence_heading.grid(row=0, column=2, padx=30, pady=30)
 
                 row_number = 1
                 for topic in subject.topics:
-                    topic_name_label = tk.Label(results_frame,text=topic.name,font=("Arial", 14, "bold"),bg="#F1F5F9")
+                    topic_name_label = tk.Label(results_frame,text=topic.name,font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
                     topic_name_label.grid(row=row_number, column=0, padx=30, pady=30)
                     
-                    difficulty_label = tk.Label(results_frame,text=topic.difficulty,font=("Arial", 14, "bold"),bg="#F1F5F9")
+                    difficulty_label = tk.Label(results_frame,text=topic.difficulty,font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
                     difficulty_label.grid(row=row_number, column=1, padx=30, pady=30)
 
-                    confidence_label = tk.Label(results_frame,text=topic.confidence,font=("Arial", 14, "bold"),bg="#F1F5F9")
+                    confidence_label = tk.Label(results_frame,text=topic.confidence,font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
                     confidence_label.grid(row=row_number, column=2, padx=30, pady=30)
 
                     row_number += 1
@@ -487,7 +501,7 @@ def show_view_topic_form():
  # edit topic
 def show_edit_topic_form():
     clear_content()
-    edit_topic_label = tk.Label(content_frame,text="Edit Topic",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    edit_topic_label = tk.Label(content_frame,text="Edit Topic",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     edit_topic_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
@@ -499,31 +513,31 @@ def show_edit_topic_form():
         subject_names.append(subject.name)
 
     # Select subject
-    tk.Label(content_frame, text="Select Subject:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=1, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Select Subject:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9").grid(row=1, column=0, padx=30, pady=10)
 
     subject_dropdown = ttk.Combobox(content_frame,values=subject_names,state="readonly")
     subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
 
     # Select topic
-    tk.Label(content_frame, text="Select Topic:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=2, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Select Topic:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9").grid(row=2, column=0, padx=30, pady=10)
 
     topic_dropdown = ttk.Combobox(content_frame,values=[],state="readonly")
     topic_dropdown.grid(row=2, column=1, padx=10, pady=10)
 
     # Topic name
-    tk.Label(content_frame, text="Topic Name:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=3, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Topic Name:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9").grid(row=3, column=0, padx=30, pady=10)
 
     topic_name_entry = tk.Entry(content_frame)
     topic_name_entry.grid(row=3, column=1, padx=10, pady=10)
 
     # Difficulty
-    tk.Label(content_frame, text="Difficulty:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=4, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Difficulty:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9").grid(row=4, column=0, padx=30, pady=10)
 
     difficulty_dropdown = ttk.Combobox(content_frame,values=[1, 2, 3, 4, 5],state="readonly")
     difficulty_dropdown.grid(row=4, column=1, padx=10, pady=10)
 
     # Confidence
-    tk.Label(content_frame, text="Confidence:",font=("Arial", 14, "bold"),bg="#F1F5F9").grid(row=5, column=0, padx=30, pady=10)
+    tk.Label(content_frame, text="Confidence:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9").grid(row=5, column=0, padx=30, pady=10)
 
     confidence_dropdown = ttk.Combobox(content_frame,values=[1, 2, 3, 4, 5],state="readonly")
     confidence_dropdown.grid(row=5, column=1, padx=10, pady=10)
@@ -608,7 +622,7 @@ def show_edit_topic_form():
 def show_delete_topic_form():
     clear_content()
 
-    delete_topic_label = tk.Label(content_frame,text="Delete Topic",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    delete_topic_label = tk.Label(content_frame,text="Delete Topic",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     delete_topic_label.grid(row=0, column=0, padx=30, pady=30)
     
     if len(subjects) == 0:
@@ -658,8 +672,7 @@ def show_delete_topic_form():
         selected_topic = selected_subject.topics[topic_index]
 
         #confirmation message
-        confirm = messagebox.askyesno("Confirm Deletion",
-                                        f"Are you sure you want to delete {selected_topic.name}?")
+        confirm = messagebox.askyesno("Confirm Deletion", f"Are you sure you want to delete {selected_topic.name}?")
 
         if confirm:
             selected_subject.topics.pop(topic_index)
@@ -672,7 +685,7 @@ def show_delete_topic_form():
 def show_priority_topics():
     clear_content()
 
-    priority_topics_label = tk.Label(content_frame, text="Priority Topics",font=("Arial", 20, "bold"),bg="#F1F5F9")
+    priority_topics_label = tk.Label(content_frame, text="Priority Topics",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
     priority_topics_label.grid(row=0, column=0, padx=30, pady=30)
 
     if len(subjects) == 0:
@@ -686,34 +699,34 @@ def show_priority_topics():
         return 
 
     #headings for subject, topic, priority
-    subject_name_heading = tk.Label(content_frame, text="Subject", font=("Arial", 14, "bold"), bg="#F1F5F9")
+    subject_name_heading = tk.Label(content_frame, text="Subject", font=("Segoe UI", 14, "bold"), bg="#F1F5F9")
     subject_name_heading.grid(row=1, column=0, padx=30, pady=30)
 
-    topic_name_heading = tk.Label(content_frame, text="Topic", font=("Arial", 14, "bold"), bg="#F1F5F9")
+    topic_name_heading = tk.Label(content_frame, text="Topic", font=("Segoe UI", 14, "bold"), bg="#F1F5F9")
     topic_name_heading.grid(row=1, column=1, padx=30, pady=30)
 
-    priority_heading = tk.Label(content_frame, text="Priority", font=("Arial", 14, "bold"), bg="#F1F5F9")
+    priority_heading = tk.Label(content_frame, text="Priority", font=("Segoe UI", 14, "bold"), bg="#F1F5F9")
     priority_heading.grid(row=1, column=2, padx=30, pady=30)
 
     row_number = 2
     for subject, topic, priority in priority_topics:
-        subject_name_label = tk.Label(content_frame, text=subject.name,font=("Arial", 14),bg="#F1F5F9")
+        subject_name_label = tk.Label(content_frame, text=subject.name,font=("Segoe UI", 14),bg="#F1F5F9")
         subject_name_label.grid(row=row_number, column=0, padx=30, pady=5)
         
-        topic_name_label = tk.Label(content_frame, text=topic.name,font=("Arial", 14),bg="#F1F5F9")
+        topic_name_label = tk.Label(content_frame, text=topic.name,font=("Segoe UI", 14),bg="#F1F5F9")
         topic_name_label.grid(row=row_number, column=1, padx=30, pady=5)
 
-        priority_label = tk.Label(content_frame, text=priority,font=("Arial", 14),bg="#F1F5F9")
+        priority_label = tk.Label(content_frame, text=priority,font=("Segoe UI", 14),bg="#F1F5F9")
         priority_label.grid(row=row_number, column=2, padx=30, pady=5)
         
         row_number += 1
 # Creating the Revision Timetable
 def show_revision_timetable():
     clear_content()
-    revision_timetable_heading = tk.Label(content_frame, text="Revision Timetable", font=("Arial", 20, "bold"), bg="#F1F5F9")
+    revision_timetable_heading = tk.Label(content_frame, text="Revision Timetable", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
     revision_timetable_heading.grid(row=0, column=0, padx=30, pady=30)
 
-    revision_days_heading = tk.Label(content_frame, text="Number of revision days: ", font=("Arial", 14), bg="#F1F5F9")
+    revision_days_heading = tk.Label(content_frame, text="Number of revision days: ", font=("Segoe UI", 14), bg="#F1F5F9")
     revision_days_heading.grid(row=1, column=0, padx=30, pady=30)
 
     revision_days_entry = tk.Entry(content_frame)
@@ -742,30 +755,30 @@ def show_revision_timetable():
                 messagebox.showinfo("Information", "There are no eligible topics to revise")
                 return
             #displaying the timetable
-            date_heading = tk.Label(results_frame, text="Date", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            date_heading = tk.Label(results_frame, text="Date", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
             date_heading.grid(row=0, column=0, padx=30, pady=30)
 
-            subject_heading = tk.Label(results_frame, text="Subject", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            subject_heading = tk.Label(results_frame, text="Subject", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
             subject_heading.grid(row=0, column=1, padx=30, pady=30)
 
-            topic_heading = tk.Label(results_frame, text="Topic", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            topic_heading = tk.Label(results_frame, text="Topic", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
             topic_heading.grid(row=0, column=2, padx=30, pady=30)
 
-            duration_heading = tk.Label(results_frame, text="Duration", font=("Arial", 20, "bold"), bg="#F1F5F9")
+            duration_heading = tk.Label(results_frame, text="Duration", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
             duration_heading.grid(row=0, column=3, padx=30, pady=30)
 
             row_number = 1
             for session in sessions:
-                date_label = tk.Label(results_frame, text=session.date, font=("Arial", 14), bg="#F1F5F9")
+                date_label = tk.Label(results_frame, text=session.date, font=("Segoe UI", 14), bg="#F1F5F9")
                 date_label.grid(row=row_number, column=0, padx=30, pady=5)
 
-                subject_name_label = tk.Label(results_frame, text=session.subject.name, font=("Arial", 14), bg="#F1F5F9")
+                subject_name_label = tk.Label(results_frame, text=session.subject.name, font=("Segoe UI", 14), bg="#F1F5F9")
                 subject_name_label.grid(row=row_number, column=1, padx=30, pady=5)
 
-                topic_name_label = tk.Label(results_frame, text=session.topic.name, font=("Arial", 14), bg="#F1F5F9")
+                topic_name_label = tk.Label(results_frame, text=session.topic.name, font=("Segoe UI", 14), bg="#F1F5F9")
                 topic_name_label.grid(row=row_number, column=2, padx=30, pady=5)
 
-                duration_label = tk.Label(results_frame, text=f"{session.duration} minutes", font=("Arial", 14), bg="#F1F5F9")
+                duration_label = tk.Label(results_frame, text=f"{session.duration} minutes", font=("Segoe UI", 14), bg="#F1F5F9")
                 duration_label.grid(row=row_number, column=3, padx=30, pady=5)
                 
                 row_number += 1
@@ -775,7 +788,7 @@ def show_revision_timetable():
 # Save and Load Data
 def show_save_load():
     clear_content()
-    save_load_heading = tk.Label(content_frame, text="Save/Load Data", font=("Arial", 20, "bold"), bg="#F1F5F9")
+    save_load_heading = tk.Label(content_frame, text="Save/Load Data", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
     save_load_heading.grid(row=0, column=0, padx=30, pady=30)
 
     def save_gui():
@@ -806,12 +819,29 @@ def show_save_load():
     tk.Button(content_frame, text="Load Data", command=load_gui, width=20).grid(row=2, column=0, padx=10, pady=10)
 
 #Side Buttons
-tk.Button(sidebar_frame, text="Dashboard", command= show_dashboard, width=20).grid(row=0, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Subjects & Topics", command = show_subjects_topics, width=20).grid(row=1, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Revision Timetable", command=show_revision_timetable, width=20).grid(row=2, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Priority Topics", command=show_priority_topics, width=20).grid(row=3, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Save / Load",command=show_save_load, width=20).grid(row=4, column=0, padx=10, pady=10)
-tk.Button(sidebar_frame, text="Exit", command = root.destroy, width=20).grid(row=5, column=0, padx=10, pady=10)
+tk.Button(sidebar_frame, text="Dashboard", font=("Segoe UI", 11, "bold"), bg=sidebar_colour, fg=card_colour, relief="flat", 
+          activebackground=primary_colour, activeforeground=card_colour, command=show_dashboard, 
+          width=20, height=2).grid(row=0, column=0, padx=10, pady=5, sticky="ew")
+
+tk.Button(sidebar_frame, text="Subjects & Topics", font=("Segoe UI", 11, "bold"),bg=sidebar_colour, fg=card_colour, relief="flat", 
+          activebackground=primary_colour, activeforeground=card_colour, command =show_subjects_topics, 
+          width=20, height=2).grid(row=1, column=0, padx=10, pady=5, sticky="ew")
+
+tk.Button(sidebar_frame, text="Revision Timetable", font=("Segoe UI", 11, "bold"), bg=sidebar_colour, fg=card_colour, relief="flat",
+          activebackground=primary_colour, activeforeground=card_colour, command=show_revision_timetable, 
+          width=20, height=2).grid(row=2, column=0, padx=10, pady=5, sticky="ew")
+
+tk.Button(sidebar_frame, text="Priority Topics", font=("Segoe UI", 11, "bold"),bg=sidebar_colour, fg=card_colour, relief="flat",
+          activebackground=primary_colour, activeforeground=card_colour, command=show_priority_topics, 
+          width=20, height=2).grid(row=3, column=0, padx=10, pady=5, sticky="ew")
+
+tk.Button(sidebar_frame, text="Save / Load", font=("Segoe UI", 11, "bold"),bg=sidebar_colour, fg=card_colour, relief="flat",
+          activebackground=primary_colour, activeforeground=card_colour, command=show_save_load, 
+          width=20, height=2).grid(row=4, column=0, padx=10, pady=5, sticky="ew")
+
+tk.Button(sidebar_frame, text="Exit", font=("Segoe UI", 11, "bold"),bg=sidebar_colour, fg=card_colour, relief="flat",
+          activebackground=primary_colour, activeforeground=card_colour, command = root.destroy, 
+          width=20, height=2).grid(row=7, column=0, padx=10, pady=5, sticky="ew")
 
 # Running application
 show_dashboard()
