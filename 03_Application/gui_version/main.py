@@ -38,6 +38,14 @@ root.title("Student Revision Planner")
 root.geometry("1100x700")
 root.configure(bg=background_colour)
 
+# shared tables for the revision timetable and priority topic pages
+style = ttk.Style()
+style.theme_use("clam")
+
+style.configure("Treeview", font=("Segoe UI", 11), rowheight=30, background=card_colour, 
+                    foreground=text_colour,fieldbackground=card_colour)
+style.configure("Treeview.Heading", font=("Segoe UI", 11, "bold"), background=sidebar_colour, foreground=card_colour)
+
 sidebar_frame = tk.Frame(root, bg=sidebar_colour, width=220)
 sidebar_frame.grid(row=0, column=0, sticky="ns")
 sidebar_frame.grid_rowconfigure(6, weight=1)
@@ -824,12 +832,17 @@ def show_delete_topic_form():
 
 def show_priority_topics():
     clear_content()
+    
+    priority_topics_label = tk.Label(content_frame, text="Priority Topics",font=("Segoe UI", 24, "bold"),
+                                     bg=background_colour, fg=text_colour)
+    priority_topics_label.grid(row=0, column=0, columnspan=2, padx=30, pady=(25,5), sticky="w")
 
-    priority_topics_label = tk.Label(content_frame, text="Priority Topics",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
-    priority_topics_label.grid(row=0, column=0, padx=30, pady=30)
+    priority_topic_subtitle = tk.Label(content_frame,text="View revision topics ranked by priority", font=("Segoe UI", 12, "bold"),
+                            bg=background_colour, fg=second_colour)
+    priority_topic_subtitle.grid(row=1, column=0, columnspan=2, padx=30, pady=(0,20), sticky= "w")
 
     if len(subjects) == 0:
-        messagebox.showerror("Error", "No subjects available")
+        show_no_subjects()
         return
     
     priority_topics = rank_topics(subjects)
@@ -838,42 +851,51 @@ def show_priority_topics():
         messagebox.showinfo("Information", "No priority topics available")
         return 
 
-    #headings for subject, topic, priority
-    subject_name_heading = tk.Label(content_frame, text="Subject", font=("Segoe UI", 14, "bold"), bg="#F1F5F9")
-    subject_name_heading.grid(row=1, column=0, padx=30, pady=30)
+    #priority topics table
+    priority_table = ttk.Treeview(content_frame, columns=("subject", "topic", "priority"), show="headings", height=12)
+    priority_table.grid(row=2, column=0, padx=(30,0), pady=10, sticky="ew")
 
-    topic_name_heading = tk.Label(content_frame, text="Topic", font=("Segoe UI", 14, "bold"), bg="#F1F5F9")
-    topic_name_heading.grid(row=1, column=1, padx=30, pady=30)
+    priority_table.heading("subject", text="Subject")
+    priority_table.heading("topic", text="Topic")
+    priority_table.heading("priority", text="Priority")
 
-    priority_heading = tk.Label(content_frame, text="Priority", font=("Segoe UI", 14, "bold"), bg="#F1F5F9")
-    priority_heading.grid(row=1, column=2, padx=30, pady=30)
+    priority_table.column("subject", width=220, anchor="center")
+    priority_table.column("topic", width=220, anchor="center")
+    priority_table.column("priority", width=100, anchor="center")
 
-    row_number = 2
     for subject, topic, priority in priority_topics:
-        subject_name_label = tk.Label(content_frame, text=subject.name,font=("Segoe UI", 14),bg="#F1F5F9")
-        subject_name_label.grid(row=row_number, column=0, padx=30, pady=5)
-        
-        topic_name_label = tk.Label(content_frame, text=topic.name,font=("Segoe UI", 14),bg="#F1F5F9")
-        topic_name_label.grid(row=row_number, column=1, padx=30, pady=5)
+        priority_table.insert("", "end", values=(subject.name, topic.name, priority))
 
-        priority_label = tk.Label(content_frame, text=priority,font=("Segoe UI", 14),bg="#F1F5F9")
-        priority_label.grid(row=row_number, column=2, padx=30, pady=5)
-        
-        row_number += 1
+    scrollbar = ttk.Scrollbar(content_frame, orient="vertical", command=priority_table.yview)
+    scrollbar.grid(row=2, column=1, padx=(0,30), pady=10, sticky="ns")
+
+    priority_table.configure(yscrollcommand=scrollbar.set)
+
+
 # Creating the Revision Timetable
 def show_revision_timetable():
     clear_content()
-    revision_timetable_heading = tk.Label(content_frame, text="Revision Timetable", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
-    revision_timetable_heading.grid(row=0, column=0, padx=30, pady=30)
+    revision_timetable_heading = tk.Label(content_frame, text="Revision Timetable", font=("Segoe UI", 24, "bold"),
+                                bg=background_colour, fg=text_colour)
+    revision_timetable_heading.grid(row=0, column=0,columnspan=4, padx=30, pady=(25,5), sticky="w")
 
-    revision_days_heading = tk.Label(content_frame, text="Number of revision days: ", font=("Segoe UI", 14), bg="#F1F5F9")
-    revision_days_heading.grid(row=1, column=0, padx=30, pady=30)
+    revision_subtitle = tk.Label(content_frame,text="Generate a personalised revision schedule", 
+                    font=("Segoe UI", 12, "bold"),bg=background_colour, fg=second_colour)
+    revision_subtitle.grid(row=1, column=0, columnspan=4, padx=30, pady=(0,20), sticky= "w")
 
-    revision_days_entry = tk.Entry(content_frame)
-    revision_days_entry.grid(row=1, column=1, padx=30, pady=30)
+    if len(subjects) == 0:
+        show_no_subjects()
+        return
 
-    results_frame = tk.Frame(content_frame, bg="#F1F5F9")
-    results_frame.grid(row=3, column=0, columnspan=4)
+    revision_days_heading = tk.Label(content_frame, text="Number of revision days: ", font=("Segoe UI", 11, "bold"),
+                                bg=background_colour, fg=text_colour)
+    revision_days_heading.grid(row=2, column=0, padx=30, pady=12, sticky="w")
+
+    revision_days_entry = tk.Entry(content_frame, font=("Segoe UI", 12), width=15, bg=card_colour, fg=text_colour)
+    revision_days_entry.grid(row=2, column=1, padx=10, pady=12, ipady=5, sticky="w")
+
+    results_frame = tk.Frame(content_frame, bg=background_colour)
+    results_frame.grid(row=4, column=0, columnspan=4, padx=30, pady=10, sticky="ew")
 
     def generate_timetable():
             #validation
@@ -895,36 +917,32 @@ def show_revision_timetable():
                 messagebox.showinfo("Information", "There are no eligible topics to revise")
                 return
             #displaying the timetable
-            date_heading = tk.Label(results_frame, text="Date", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
-            date_heading.grid(row=0, column=0, padx=30, pady=30)
+            timetable = ttk.Treeview(results_frame, columns=("date", "subject", "topic", "duration"), show="headings", height=10)
+            timetable.grid(row=0, column=0, sticky="ew")
 
-            subject_heading = tk.Label(results_frame, text="Subject", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
-            subject_heading.grid(row=0, column=1, padx=30, pady=30)
+            timetable.heading("date", text="Date")
+            timetable.heading("subject", text="Subject")
+            timetable.heading("topic", text="Topic")
+            timetable.heading("duration", text="Duration")
 
-            topic_heading = tk.Label(results_frame, text="Topic", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
-            topic_heading.grid(row=0, column=2, padx=30, pady=30)
+            timetable.column("date", width=120, anchor="center")
+            timetable.column("subject", width=180, anchor="center")
+            timetable.column("topic", width=220, anchor="center")
+            timetable.column("duration", width=120, anchor="center")
 
-            duration_heading = tk.Label(results_frame, text="Duration", font=("Segoe UI", 20, "bold"), bg="#F1F5F9")
-            duration_heading.grid(row=0, column=3, padx=30, pady=30)
-
-            row_number = 1
             for session in sessions:
-                date_label = tk.Label(results_frame, text=session.date, font=("Segoe UI", 14), bg="#F1F5F9")
-                date_label.grid(row=row_number, column=0, padx=30, pady=5)
-
-                subject_name_label = tk.Label(results_frame, text=session.subject.name, font=("Segoe UI", 14), bg="#F1F5F9")
-                subject_name_label.grid(row=row_number, column=1, padx=30, pady=5)
-
-                topic_name_label = tk.Label(results_frame, text=session.topic.name, font=("Segoe UI", 14), bg="#F1F5F9")
-                topic_name_label.grid(row=row_number, column=2, padx=30, pady=5)
-
-                duration_label = tk.Label(results_frame, text=f"{session.duration} minutes", font=("Segoe UI", 14), bg="#F1F5F9")
-                duration_label.grid(row=row_number, column=3, padx=30, pady=5)
-                
-                row_number += 1
+                timetable.insert("", "end", values=(session.date, session.subject.name, session.topic.name,
+                                f"{session.duration} minutes"))
+            # scrollbars 
+            scrollbar = ttk.Scrollbar(results_frame, orient="vertical", command=timetable.yview)
+            scrollbar.grid(row=0, column=1, sticky="ns")
+            timetable.configure(yscrollcommand=scrollbar.set)
+            results_frame.grid_columnconfigure(0, weight=1)
 
     # generate schedule button
-    tk.Button(content_frame, text="Generate Schedule", command= generate_timetable, width=20).grid(row=1, column=2, padx=10, pady=10)
+    tk.Button(content_frame, text="Generate Schedule", font=("Segoe UI", 11, "bold"), 
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour, activeforeground=card_colour, 
+              command= generate_timetable,width=20, height=2).grid(row=3, column=0, padx=30, pady=(10,15), sticky="w")
 # Save and Load Data
 def show_save_load():
     clear_content()
