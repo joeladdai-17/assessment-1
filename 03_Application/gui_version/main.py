@@ -54,6 +54,16 @@ def clear_content():
     for widget in content_frame.winfo_children():
         widget.destroy()
 
+#labels for when subjects are empty
+def show_no_subjects():
+    no_subjects_label = tk.Label(content_frame,text="No subjects added yet",font=("Segoe UI", 14, "bold"), bg=background_colour, fg=text_colour)
+    no_subjects_label.grid(row=2, column=0, columnspan=2, padx=30, pady=(20, 5), sticky="w")
+    
+    no_subjects_info = tk.Label(content_frame,text="Add a subject through the Subjects & Topics menu to get started",
+                               font=("Segoe UI", 12), bg=background_colour, fg=second_colour)
+    no_subjects_info.grid(row=3, column=0, columnspan=2, padx=30, pady=5, sticky="w")
+
+
 # displaying dashboard
 def show_dashboard():
     clear_content()
@@ -64,7 +74,7 @@ def show_dashboard():
     dashboard_label = tk.Label(content_frame,text="Dashboard",font=("Segoe UI", 24, "bold"),bg=background_colour, fg=text_colour)
     dashboard_label.grid(row=0, column=0, columnspan=3, padx=30, pady=(25, 5), sticky="w")
 
-    welcome_label = tk.Label(content_frame,text="Welcome to Student Revision Planner",font=("Segoe UI", 12),bg=background_colour,fg=second_colour)
+    welcome_label = tk.Label(content_frame,text="Welcome to Student Revision Planner",font=("Segoe UI", 12, "bold"),bg=background_colour,fg=second_colour)
     welcome_label.grid(row=1, column=0, columnspan=3, padx=30, pady=(0, 20), stick="w")
 
     # dashboard functions
@@ -91,26 +101,26 @@ def show_dashboard():
     priority_frame.grid(row=4, column=0, columnspan=3, padx=10, pady=10, sticky="nsew")
 
     # labels
-    subject_label = tk.Label(subject_frame, text="Total Subjects", font=("Segoe UI", 12),bg=card_colour, fg=second_colour)
+    subject_label = tk.Label(subject_frame, text="Total Subjects", font=("Segoe UI", 12, "bold"),bg=card_colour, fg=second_colour)
     subject_label.grid(row=0, column=0, padx=15, pady=10)
 
     subject_count_label = tk.Label(subject_frame, text=subject_count, font=("Segoe UI", 28, "bold"),bg=card_colour, fg=text_colour)
     subject_count_label.grid(row=1, column=0, padx=15, pady=10)
 
-    topic_label = tk.Label(topic_frame, text="Total Topics", font=("Segoe UI", 12),bg=card_colour, fg=second_colour)
+    topic_label = tk.Label(topic_frame, text="Total Topics", font=("Segoe UI", 12, "bold"),bg=card_colour, fg=second_colour)
     topic_label.grid(row=0, column=0, padx=15, pady=10)
 
     topic_count_label = tk.Label(topic_frame, text=topic_count,font=("Segoe UI", 28, "bold"),bg=card_colour, fg=text_colour)
     topic_count_label.grid(row=1, column=0, padx=15, pady=10)
 
-    confidence_label = tk.Label(confidence_frame, text="Average Confidence", font=("Segoe UI", 12),bg=card_colour, fg=second_colour)
+    confidence_label = tk.Label(confidence_frame, text="Average Confidence", font=("Segoe UI", 12, "bold"),bg=card_colour, fg=second_colour)
     confidence_label.grid(row=0, column=0, padx=15, pady=10)
 
     avg_confidence_label = tk.Label(confidence_frame,text=f"{avg_confidence:.2f}/5",font=("Segoe UI", 28, "bold"),bg=card_colour, fg=text_colour)
     avg_confidence_label.grid(row=1, column=0, padx=15, pady=10)
 
     exam_label = tk.Label(exam_frame, text="Next Upcoming Exam", font=("Segoe UI", 14, "bold"),bg=card_colour, fg=text_colour)
-    exam_label.grid(row=0, column=0, padx=15, pady=10)
+    exam_label.grid(row=0, column=0, padx=15, pady=10, sticky="w")
 
     if upcoming_exam is None:
         exam_text = "No upcoming exams"
@@ -118,10 +128,10 @@ def show_dashboard():
         exam_text = f"{upcoming_exam.name} - {upcoming_exam.exam_date}"
 
     next_exam_label = tk.Label(exam_frame, text=exam_text,font=("Segoe UI", 12),bg=card_colour, fg=text_colour)
-    next_exam_label.grid(row=1, column=0, padx=15, pady=10)
+    next_exam_label.grid(row=1, column=0, padx=15, pady=10, sticky="w")
 
     priority_label = tk.Label(priority_frame, text="Highest Priority Topic",font=("Segoe UI", 14, "bold"),bg=card_colour, fg=text_colour)
-    priority_label.grid(row=0, column=0, padx=15, pady=10)
+    priority_label.grid(row=0, column=0, padx=15, pady=10, sticky="w")
 
     if priority_topic is None:
         priority_text = "No priority topics available"
@@ -129,64 +139,100 @@ def show_dashboard():
         priority_text = f"{priority_topic[0].name} - {priority_topic[1].name} | Priority: {priority_topic[2]}"
 
     highest_priority_label = tk.Label(priority_frame, text=priority_text, font=("Segoe UI", 12),bg=card_colour, fg=primary_colour)
-    highest_priority_label.grid(row=1, column=0, padx=15, pady=10)
+    highest_priority_label.grid(row=1, column=0, padx=15, pady=10, sticky="w")
     
 # displaying subjects & topics window
 def show_subjects_topics():
     clear_content()
-    subject_topics_label = tk.Label(content_frame,text="Manage Subjects and Topics",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
-    subject_topics_label.grid(row=0, column=0, padx=30, pady=30)
+    subject_topics_label = tk.Label(content_frame,text="Subjects & Topics",font=("Segoe UI", 24, "bold"),bg=background_colour, fg=text_colour)
+    subject_topics_label.grid(row=0, column=0, columnspan=2, padx=30, pady=(25,5), sticky= "w")
+
+    subject_topics_subtitle = tk.Label(content_frame,text="Manage your subjects and revision topics",font=("Segoe UI", 12, "bold"),
+                                    bg=background_colour, fg=second_colour)
+    subject_topics_subtitle.grid(row=1, column=0, columnspan=2, padx=30, pady=(0,20), sticky= "w")
 
     # frames for buttons
     buttons_frame = tk.Frame(content_frame, bg="#F1F5F9")
-    buttons_frame.grid(row=1, column=0, padx=30, pady=10)
+    buttons_frame.grid(row=2, column=0, columnspan=2, padx=30, pady=10, sticky="ew")
     
     # creating add subject button 
-    tk.Button(buttons_frame, text="Add Subject", command= show_add_subject_form, width=20).grid(row=0, column=0, padx=20, pady=10)
+    tk.Button(buttons_frame, text="Add Subject", font=("Segoe UI", 11, "bold"),
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command= show_add_subject_form, 
+              width=25, height=2).grid(row=0, column=0, padx=20, pady=10)
 
     # creating view subject button 
-    tk.Button(buttons_frame, text="View Subjects", command= show_view_subjects, width=20).grid(row=1, column=0, padx=20, pady=10)
+    tk.Button(buttons_frame, text="View Subjects", font=("Segoe UI", 11, "bold"),
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command= show_view_subjects, 
+              width=25, height=2).grid(row=1, column=0, padx=20, pady=10)
 
     # creating edit subject button 
-    tk.Button(buttons_frame, text="Edit Subjects", command= show_edit_subject_form, width=20).grid(row=2, column=0, padx=20, pady=10)
+    tk.Button(buttons_frame, text="Edit Subjects", font=("Segoe UI", 11, "bold"),
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command= show_edit_subject_form, 
+              width=25, height=2).grid(row=2, column=0, padx=20, pady=10)
 
     # creating delete subject button
-    tk.Button(buttons_frame, text="Delete Subject", command=show_delete_subject_form, width=20).grid(row=3,column=0, padx=20, pady=10)
+    tk.Button(buttons_frame, text="Delete Subject", font=("Segoe UI", 11, "bold"),
+              bg=delete_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command=show_delete_subject_form, 
+              width=25, height=2).grid(row=3,column=0, padx=20, pady=10)
     
     # creating add topic button 
-    tk.Button(buttons_frame, text="Add Topic", command=show_add_topic_form, width=20).grid(row=0, column=1, padx=20, pady=10)
+    tk.Button(buttons_frame, text="Add Topic", font=("Segoe UI", 11, "bold"),
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command=show_add_topic_form, 
+              width=25, height=2).grid(row=0, column=1, padx=20, pady=10)
 
     # creating view topic button
-    tk.Button(buttons_frame, text="View Topics", command=show_view_topic_form, width=20).grid(row=1, column=1, padx=20, pady=10)
+    tk.Button(buttons_frame, text="View Topics", font=("Segoe UI", 11, "bold"),
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command=show_view_topic_form, 
+              width=25, height=2).grid(row=1, column=1, padx=20, pady=10)
 
     #creating edit topic button 
-    tk.Button(buttons_frame, text="Edit Topics",command=show_edit_topic_form, width=20).grid(row=2, column=1, padx=20, pady=10)
+    tk.Button(buttons_frame, text="Edit Topics", font=("Segoe UI", 11, "bold"),
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command=show_edit_topic_form, 
+              width=25, height=2).grid(row=2, column=1, padx=20, pady=10)
 
     #creating delete topic button 
-    tk.Button(buttons_frame, text="Delete Topic",command=show_delete_topic_form, width=20).grid(row=3, column=1, padx=20, pady=10)
+    tk.Button(buttons_frame, text="Delete Topic", font=("Segoe UI", 11, "bold"),
+              bg=delete_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour,
+               activeforeground=card_colour, command=show_delete_topic_form, 
+              width=25, height=2).grid(row=3, column=1, padx=20, pady=10)
 
-
-    
+   
 # add subject form
 def show_add_subject_form():
     clear_content()
-    add_subject_label = tk.Label(content_frame,text="Add New Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
-    add_subject_label.grid(row=0, column=0, padx=30, pady=30)
+    add_subject_label = tk.Label(content_frame,text="Add Subject",font=("Segoe UI", 24, "bold"),bg=background_colour, fg=text_colour)
+    add_subject_label.grid(row=0, column=0, columnspan=2, padx=30, pady=(25,5), sticky="w")
+
+    # subtitle
+    add_subject_subtitle = tk.Label(content_frame,text="Add a new subject and its upcoming exam date",font=("Segoe UI", 12, "bold"),
+                           bg=background_colour, fg=second_colour)
+    add_subject_subtitle.grid(row=1, column=0, columnspan=2, padx=30, pady=(0,20), sticky= "w")
 
     # subject name
-    subject_name_label = tk.Label(content_frame,text="Subject Name:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-    subject_name_label.grid(row=1, column=0, padx=30, pady=30)
+    subject_name_label = tk.Label(content_frame,text="Subject Name:",font=("Segoe UI", 11, "bold"),
+                         bg=background_colour, fg=text_colour)
+    subject_name_label.grid(row=2, column=0, padx=30, pady=12, sticky="w")
 
     # entry box
-    subject_name_entry = tk.Entry(content_frame, width=25)
-    subject_name_entry.grid(row=1, column=1, padx=10, pady=10)
+    subject_name_entry = tk.Entry(content_frame,font=("Segoe UI", 12),
+                                  bg=card_colour, fg=text_colour, width=30)
+    subject_name_entry.grid(row=2, column=1, padx=10, pady=12, sticky="w", ipady=5)
 
     # exam date 
-    exam_date_label = tk.Label(content_frame,text="Exam Date (DD/MM/YYYY):", font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-    exam_date_label.grid(row=2, column=0, padx=30, pady=30)
+    exam_date_label = tk.Label(content_frame,text="Exam Date (DD/MM/YYYY):", font=("Segoe UI", 11, "bold"),
+                      bg=background_colour, fg=text_colour)
+    exam_date_label.grid(row=3, column=0, padx=30, pady=12, sticky="w")
 
-    exam_date_entry = tk.Entry(content_frame, width=25)
-    exam_date_entry.grid(row=2, column=1, padx=10, pady=10)
+    exam_date_entry = tk.Entry(content_frame,font=("Segoe UI", 12),
+                                  bg=card_colour, fg=text_colour, width=30)
+    exam_date_entry.grid(row=3, column=1, padx=10, pady=12,  sticky="w", ipady=5)
 
 # add subject
     def save_subject():
@@ -211,61 +257,88 @@ def show_add_subject_form():
         subjects.append(newSubject)
         messagebox.showinfo("Success", f"{name} added successfully!")
 
-    tk.Button(content_frame,text="Save Subject",command=save_subject, width=20).grid(row=3, column=0, columnspan=2, pady=20)
+    tk.Button(content_frame,text="Save Subject",font=("Segoe UI", 11, "bold"), bg=primary_colour, fg=card_colour, relief="flat",
+              activebackground=sidebar_colour, activeforeground=card_colour,command=save_subject, 
+              width=20, height=2).grid(row=4, column=0, columnspan=2, padx=30, pady=20, sticky="w")
 
 def show_view_subjects():
     clear_content()
-    view_subject_label = tk.Label(content_frame,text="View Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
-    view_subject_label.grid(row=0, column=0, padx=30, pady=30)
+
+    view_subject_label = tk.Label(content_frame,text="View Subjects",font=("Segoe UI", 24, "bold"),bg=background_colour, fg=text_colour)
+    view_subject_label.grid(row=0, column=0, columnspan=2, padx=30, pady=(25,5), sticky="w")
+
+    view_subject_subtitle = tk.Label(content_frame,text="View your subjects and upcoming exam dates",font=("Segoe UI", 12, "bold"),
+                                   bg=background_colour, fg=second_colour)
+    view_subject_subtitle.grid(row=1, column=0, columnspan=2, padx=30, pady=(0,20), sticky= "w")
 
     if len(subjects) == 0:
-        no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-        no_subjects_label.grid(row=1, column=0, padx=10, pady=10)
+        show_no_subjects()
+        return
+    # column headings
+    subject_heading = tk.Label(content_frame, text="Subject Name",font=("Segoe UI", 12, "bold"),bg=sidebar_colour, fg=card_colour)
+    subject_heading.grid(row=2, column=0, padx=(30,2), pady=(10,2), ipady=10, sticky="ew")
 
-    row_number = 1
+    exam_heading = tk.Label(content_frame, text="Exam Date",font=("Segoe UI", 12, "bold"),bg=sidebar_colour, fg=card_colour)
+    exam_heading.grid(row=2, column=1, padx=(2, 30), pady=(10,2), ipady=10, sticky="ew")
+    
+    row_number = 3
 
     for subject in subjects:
-        subject_name_label = tk.Label(content_frame,text=subject.name,font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-        subject_name_label.grid(row=row_number, column=0, padx=30, pady=30)
+        subject_name_label = tk.Label(content_frame,text=subject.name,font=("Segoe UI", 12),
+                             bg=card_colour, fg=text_colour)
+        subject_name_label.grid(row=row_number, column=0, padx=(30,2), pady=2, ipady=10, sticky="ew")
 
-        exam_date_label = tk.Label(content_frame,text=subject.exam_date,font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-        exam_date_label.grid(row=row_number, column=1, padx=30, pady=30)
+        exam_date_label = tk.Label(content_frame,text=subject.exam_date,font=("Segoe UI", 12),
+                          bg=card_colour, fg=text_colour)
+        exam_date_label.grid(row=row_number, column=1, padx=(2,30), pady=2, ipady=10, sticky="ew")
+
         row_number += 1
 
 def show_edit_subject_form():
     clear_content()
-    edit_subject_label = tk.Label(content_frame,text="Edit Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
-    edit_subject_label.grid(row=0, column=0, padx=30, pady=30)
+    edit_subject_label = tk.Label(content_frame,text="Edit Subject",font=("Segoe UI", 24, "bold"),
+                         bg=background_colour, fg=text_colour)
+    edit_subject_label.grid(row=0, column=0, columnspan=2, padx=30, pady=(25,5), sticky="w")
+
+    #subtitle
+    edit_subject_subtitle = tk.Label(content_frame,text="Update the name or exam date of an existing subject",
+                            font=("Segoe UI", 12, "bold"), bg=background_colour, fg=second_colour)
+    edit_subject_subtitle.grid(row=1, column=0, columnspan=2, padx=30, pady=(0, 20), sticky="w")
 
     if len(subjects) == 0:
-            no_subjects_label = tk.Label(content_frame,text="No subjects",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-            no_subjects_label.grid(row=1, column=0, padx=10, pady=10)
-            return
+        show_no_subjects()
+        return
+    
     subject_names = []
+
     for subject in subjects:
         subject_names.append(subject.name)
+    #Select subject label
+    select_subject_label = tk.Label(content_frame,text="Select Subject:",font=("Segoe UI", 11, "bold"),
+                           bg=background_colour, fg=text_colour)
+    select_subject_label.grid(row=2, column=0, padx=30, pady=12, sticky="w")
 
     #combobox
-    subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
-    subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
-
-    #Select subject label
-    select_subject_label = tk.Label(content_frame,text="Select Subject:",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-    select_subject_label.grid(row=1, column=0, padx=30, pady=30)
+    subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly", font=("Segoe UI", 12, "bold"))
+    subject_dropdown.grid(row=2, column=1, padx=10, pady=12, ipady=5, sticky="w")
 
     #New subject name label and entry
-    new_subject_label = tk.Label(content_frame,text="New Subject Name: ",font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-    new_subject_label.grid(row=2, column=0, padx=30, pady=30)
+    new_subject_label = tk.Label(content_frame,text="New Subject Name: ",font=("Segoe UI", 11, "bold"),
+                        bg=background_colour, fg=text_colour)
+    new_subject_label.grid(row=3, column=0, padx=30, pady=12, sticky="w")
 
-    new_subject_entry = tk.Entry(content_frame, width=25)
-    new_subject_entry.grid(row=2, column=1, padx=10, pady=10)
+    new_subject_entry = tk.Entry(content_frame, width=30, font=("Segoe UI", 12),
+                        bg=card_colour, fg=text_colour)
+    new_subject_entry.grid(row=3, column=1, padx=10, pady=12, ipady=5, sticky="w")
 
     #New exam date label and entry
-    new_exam_date_label = tk.Label(content_frame,text="New Exam date (DD/MM/YYYY): ", font=("Segoe UI", 14, "bold"),bg="#F1F5F9")
-    new_exam_date_label.grid(row=3, column=0, padx=30, pady=30)
+    new_exam_date_label = tk.Label(content_frame,text="New Exam date (DD/MM/YYYY):", font=("Segoe UI", 11, "bold"),
+                          bg=background_colour, fg=text_colour)
+    new_exam_date_label.grid(row=4, column=0, padx=30, pady=12, sticky="w")
     
-    new_exam_date_entry = tk.Entry(content_frame, width=25)
-    new_exam_date_entry.grid(row=3, column=1, padx=10, pady=10)
+    new_exam_date_entry = tk.Entry(content_frame, width=30, font=("Segoe UI", 12),
+                          bg=card_colour, fg=text_colour)
+    new_exam_date_entry.grid(row=4, column=1, padx=10, pady=12, ipady=5, sticky="w")
 
     def populate_fields(event):
         selected_index = subject_dropdown.current()
@@ -313,16 +386,25 @@ def show_edit_subject_form():
         messagebox.showinfo("Success", f"{new_name} updated successfully!")
 
     #save button
-    tk.Button(content_frame, text="Save Changes", command=save_changes, width=20).grid(row=4, column=0, columnspan=2, pady=20)
+    tk.Button(content_frame, text="Save Changes", font=("Segoe UI", 11, "bold"),
+              bg=primary_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour, 
+              activeforeground=card_colour, command=save_changes, 
+              width=20, height=2).grid(row=5, column=0, padx=30, pady=20, sticky="w")
 
 # delete subject
 def show_delete_subject_form():
     clear_content()
-    delete_subject_label = tk.Label(content_frame,text="Delete Subject",font=("Segoe UI", 20, "bold"),bg="#F1F5F9")
-    delete_subject_label.grid(row=0, column=0, padx=30, pady=30)
+    delete_subject_label = tk.Label(content_frame,text="Delete Subject",font=("Segoe UI", 24, "bold"),
+                           bg=background_colour, fg=text_colour)
+    delete_subject_label.grid(row=0, column=0, columnspan=2, padx=30, pady=(25,5), sticky="w")
+
+    delete_subject_subtitle = tk.Label(content_frame,text="Remove an existing subject and its associated topics",
+                              font=("Segoe UI", 12, "bold"),
+                               bg=background_colour, fg=second_colour)
+    delete_subject_subtitle.grid(row=1, column=0, columnspan=2, padx=30, pady=(0, 20), sticky="w")
 
     if len(subjects) == 0:
-        tk.Label(content_frame, text="No subjects available to delete",bg="#F1F5F9").grid(row=1, column=0)
+        show_no_subjects()
         return
     
     subject_names = []
@@ -330,10 +412,12 @@ def show_delete_subject_form():
     for subject in subjects:
         subject_names.append(subject.name) 
 
-    subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly")
-    subject_dropdown.grid(row=1, column=1, padx=10, pady=10)
+    subject_dropdown = ttk.Combobox(content_frame, values=subject_names, state="readonly", font=("Segoe UI", 12),
+                    width=28)
+    subject_dropdown.grid(row=2, column=1, padx=10, pady=12, ipady=5, sticky="w")
 
-    tk.Label(content_frame, text="Select Subject:", bg="#F1F5F9").grid(row=1, column=0)
+    tk.Label(content_frame, text="Select Subject:", font=("Segoe UI", 11, "bold"),
+              bg=background_colour, fg=text_colour).grid(row=2, column=0, padx=30, pady=12, sticky="w")
     def delete_subject():
         selected_index = subject_dropdown.current()
 
@@ -353,7 +437,10 @@ def show_delete_subject_form():
             messagebox.showinfo("Success", f"You have successfully deleted {selected_subject.name}")
 
 # delete button
-    tk.Button(content_frame, text="Delete Subject", command=delete_subject, width=20).grid(row=2, column=0, columnspan=2, pady=20)  
+    tk.Button(content_frame, text="Delete Subject",font=("Segoe UI", 11, "bold"),
+              bg=delete_colour, fg=card_colour, relief="flat", activebackground=sidebar_colour, 
+              activeforeground=card_colour, command=delete_subject, 
+              width=20, height=2).grid(row=3, column=0, padx=30, pady=20, sticky="w")  
 
 # Topic
 def show_add_topic_form():
