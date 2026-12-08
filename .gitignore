@@ -12,3 +12,6 @@ venv/
 
 # Editor settings
 .vscode/
+
+# Locally saved revision data
+revision_data.csv
