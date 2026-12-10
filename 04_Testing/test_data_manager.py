@@ -9,7 +9,7 @@ from core.subject import Subject
 from core.topic import Topic
 from core.data_manager import save_data, load_data
 
-
+# Test 1: Saving and Loading CSV data
 subject1 = Subject("Mathematics", "15/12/2026")
 topic1 = Topic("Algebra", 4, 2)
 subject1.add_topic(topic1)
@@ -20,10 +20,14 @@ subjects = [subject1]
 save_data(subjects)
 print("Data saved successfully")
 
-print("\nTesting CSV loading:")
-load_data()
+print("Test 1 - Saving and Loading CSV data:")
+print("Expected:")
+print("Mathematics 15/12/2026")
+print("Algebra 4 2")
+print("Calculus 3 4")
 
 loaded_subjects = load_data()
+print("Actual:")
 
 for subject in loaded_subjects:
     print(subject.name, subject.exam_date)
